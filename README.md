@@ -82,6 +82,7 @@ Four free addons with one shared look. Use one, or all four.
 
 ## What's new
 
+- **1.7.0:** New fishing helper: Space casts, Space reels in, and it puts your best lure on. `/prof fish` shows your skill, the zone's skill and your catches. Fully restart WoW after updating.
 - **1.6.0:** New look for every window and the tracker, button text that fits, and a What's new window after updates. Fully restart WoW after updating.
 - **1.5.2:** One herb/ore label instead of two; the label over your head says In reach, Move closer or the skill you need. Type `/reload` after updating.
 - **1.5.1:** Floating icon over herbs and ore (turns on WoW's Interact Key, so herb and ore reminders work), and farm zones follow your faction. Type `/reload` after updating.

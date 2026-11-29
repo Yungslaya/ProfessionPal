@@ -300,6 +300,12 @@ function PP:BuildUI()
     f.tool = Text(f, 15, C.red); f.tool:SetWidth(TEXTW)
     f.tip = Text(f, 14, C.yellow); f.tip:SetWidth(TEXTW)
     f.learn = Text(f, 16, C.orange); f.learn:SetWidth(TEXTW)
+    -- fishing: zone skill, catches to the next point, and the Fishing window (/prof fish)
+    f.fishHead = Head(f, 16); f.fishHead:SetText("FISHING HELPER")
+    f.fishLines = { Text(f, 15, C.white), Text(f, 15, C.gray) }
+    for _, fs in ipairs(f.fishLines) do fs:SetWidth(TEXTW - 130) end
+    f.fishBtn = Button(f, "Fishing", 110, 26, function() if PP.ToggleFishing then PP:ToggleFishing() end end)
+    f.fishBtn:Hide()
 
     f.vendorHead = Text(f, 15, C.gold); f.vendorHead:SetText("Plans from:")
     f.vendor = PersonRow(f)
@@ -358,10 +364,11 @@ end
 local function HideAll(f)
     for _, k in ipairs({ "headIcon", "headName", "headSkill", "alert", "secNext", "stepIcon", "stepText",
                          "stepSub", "stepPanel", "stepAccent", "skillBar", "chanceLabel", "chanceValue", "whereHead", "zoneTip", "tool", "tip", "vendorHead", "vendor",
-                         "secTrain", "trainText", "gearHead", "gearNext", "gearBtn", "gearShopBtn", "learn", "guideLine" }) do
+                         "secTrain", "trainText", "gearHead", "gearNext", "gearBtn", "gearShopBtn", "learn", "guideLine", "fishHead", "fishBtn" }) do
         if f[k] then f[k]:Hide() end
     end
     for _, r in ipairs(f.gear or {}) do r:Hide() end
+    for _, fs in ipairs(f.fishLines or {}) do fs:Hide() end
     for _, r in ipairs(f.rows) do
         r:Hide()
         if r.find then r.find:Hide() end
@@ -618,7 +625,8 @@ function PP:Refresh()
         end
 
         -- tool check
-        if def.tool and skill and self:Count(def.tool[1]) == 0 then
+        if def.tool and skill and self:Count(def.tool[1]) == 0
+            and not (def.key == "fishing" and self.FishingAnyPole and self:FishingAnyPole()) then
             f.tool:SetText("You need a " .. def.tool[2] .. " in your bags.")
             P:Put(f.tool, P:TextH(f.tool, 16), 24, 4)
         end
@@ -626,6 +634,21 @@ function PP:Refresh()
             f.tip:SetText(st.tip)
             P:Put(f.tip, P:TextH(f.tip, 15), 24, 8)
         end
+    end
+
+    -- fishing helper: what this zone needs, catches to the next point, and its window
+    if def.key == "fishing" and skill and self.FishingGuideLines then
+        P.y = P.y - 4
+        f.fishBtn:ClearAllPoints(); f.fishBtn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -24, P.y - 22); f.fishBtn:Show()
+        P:Put(f.fishHead, 18, 24, 6)
+        for i, line in ipairs(self:FishingGuideLines()) do
+            local fs = f.fishLines[i]
+            if not fs then break end
+            fs:SetText(line[1])
+            SetColor(fs, line[2])
+            P:Put(fs, P:TextH(fs, 16), 30, 4)
+        end
+        P.y = P.y - 6
     end
 
     -- gear you can make for your class
@@ -735,10 +758,17 @@ function PP:Refresh()
     f.setBtn:ClearAllPoints(); f.setBtn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -24, P.y)
     f.guideBtn:ClearAllPoints(); f.guideBtn:SetPoint("TOP", f, "TOP", 10, P.y)
     if f.marketBtn then
-        for i, button in ipairs({f.shopBtn, f.guideBtn, f.marketBtn, f.setBtn}) do
+        -- long labels get wide buttons, short ones narrow; the row still ends at the window's inner edge
+        local row = { { f.shopBtn, 122 }, { f.guideBtn, 82 }, { f.marketBtn, 136 }, { f.setBtn, 88 } }
+        local x = 24
+        for _, it in ipairs(row) do
+            local button, width = it[1], it[2]
             button:ClearAllPoints()
-            button:SetWidth(108)
-            button:SetPoint("TOPLEFT", f, "TOPLEFT", 24 + (i - 1) * 115, P.y)
+            button:SetWidth(width)
+            button:SetPoint("TOPLEFT", f, "TOPLEFT", x, P.y)
+            x = x + width + 8
+            local E = _G.DragbagEmporiumTheme
+            if E and E.FitButton then E.FitButton(button) end   -- shrink the text a little rather than cut it off
         end
     end
     f:SetHeight(-P.y + 54)
@@ -1214,7 +1244,8 @@ function PP:BuildSettings()
                 elseif field=="harvestMarkers" and PP.HarvestPinsUpdate then PP:HarvestPinsUpdate()
                 elseif field=="hudCounter" and PP.GatherCountRefresh then PP:GatherCountRefresh()
                 elseif field=="hudRotate" and PP.GatherHUDOn and PP:GatherHUDOn() then PP:SetGatherHUD(false); PP:SetGatherHUD(true)
-                elseif field=="minimapButton" and PP.MinimapButtonUpdate then PP:MinimapButtonUpdate() end
+                elseif field=="minimapButton" and PP.MinimapButtonUpdate then PP:MinimapButtonUpdate()
+                elseif field:sub(1,4)=="fish" and PP.FishingSync then PP:FishingSync() end
             end)
         c:SetPoint("TOPLEFT", s, "TOPLEFT", 24, y)
         y = y - 40
@@ -1382,6 +1413,44 @@ function PP:BuildSettings()
     showHover()
     y = y - 42
 
+    -- fishing helper (/prof fish)
+    local fishHead = Head(s, 16)
+    fishHead:SetPoint("TOPLEFT", s, "TOPLEFT", 24, y - 8)
+    fishHead:SetText("FISHING")
+    y = y - 30
+    local fishNote = Text(s, 13, C.white)
+    fishNote:SetPoint("TOPLEFT", s, "TOPLEFT", 30, y)
+    fishNote:SetWidth(406)
+    fishNote:SetText("With a fishing pole on, one key casts and the same key reels in. One press does one thing. The key goes back to normal when the pole comes off or a fight starts.")
+    y = y - 66
+    AddCheck("One key fishing", "fishKey")
+    local fishKeyText = Text(s, 16, C.white)
+    fishKeyText:SetPoint("TOPLEFT", s, "TOPLEFT", 30, y - 6)
+    fishKeyText:SetWidth(300)
+    OneLine(fishKeyText)
+    local fishKeyBtn
+    local function showFishKey()
+        if fishKeyBtn and fishKeyBtn.ppCapturing then fishKeyText:SetText("Press a key...")
+        else fishKeyText:SetText("Fishing key:  " .. (PP.Fish and PP.Fish.KeyName() or "SPACE")) end
+    end
+    fishKeyBtn = Button(s, "Change", 90, 30, function(self)
+        if PP.FishingKeyCapture then PP:FishingKeyCapture(self, showFishKey) end
+    end)
+    fishKeyBtn:SetPoint("TOPLEFT", s, "TOPLEFT", 346, y)
+    y = y - 42
+    steppers[#steppers + 1] = function() showFishKey() end
+    AddCheck("Only when I stand still", "fishStill")
+    AddCheck("Key puts a lure on first", "fishLure")
+    AddCheck("Auto loot while fishing", "fishAutoLoot")
+    AddCheck("Louder splash while fishing", "fishSound")
+    AddCheck("Double right-click casts", "fishDouble")
+    AddCheck("Show the fishing sign", "fishSign")
+    AddStepper("Sign size", "fishSignScale", 0.7, 1.6, function() if PP.FishingApplySign then PP:FishingApplySign() end end)
+    AddStepper("Sign background", "fishSignAlpha", 0, 1, function() if PP.FishingApplySign then PP:FishingApplySign() end end, "Lighter", "Darker")
+    local fishWinBtn = Button(s, "Fishing window", 170, 30, function() if PP.ToggleFishing then PP:ToggleFishing() end end)
+    fishWinBtn:SetPoint("TOPLEFT", s, "TOPLEFT", 24, y)
+    y = y - 42
+
     y = y - 4
     local reset = Button(s, "Reset positions", 170, 30, function()
         PP.db.point = nil
@@ -1391,6 +1460,12 @@ function PP:BuildSettings()
         if PP.tracker and not PP:InCombat() then
             PP.tracker:ClearAllPoints()
             PP.tracker:SetPoint("RIGHT", UIParent, "RIGHT", -40, 120)
+        end
+        PP.db.fishSignPoint = nil
+        local sign = PP.Fish and PP.Fish.sign
+        if sign then
+            sign:ClearAllPoints()
+            sign:SetPoint("TOP", UIParent, "TOP", 0, -170)
         end
     end)
     reset:SetPoint("TOPLEFT", s, "TOPLEFT", 24, y)

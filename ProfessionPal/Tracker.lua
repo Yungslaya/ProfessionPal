@@ -107,6 +107,8 @@ function PP:BuildTracker()
     t.zone = Text(t, 14, C.white); t.zone:SetWidth(TW - 24)
     t.train = Text(t, 15, C.orange); t.train:SetWidth(TW - 24)
     t.gearLine = Text(t, 14, C.green); t.gearLine:SetWidth(TW - 24)
+    t.fish = { Text(t, 14, C.white), Text(t, 14, C.gray) }   -- fishing: zone skill, catches to the next point
+    for _, fs in ipairs(t.fish) do fs:SetWidth(TW - 24) end
     t.btns = {}   -- secure spell buttons, made out of combat only
 
     -- combat: fade only, re-layout after combat
@@ -178,6 +180,7 @@ function PP:RefreshTracker()
     for _, k in ipairs({ "step", "sub", "zone", "train", "gearLine" }) do t[k]:Hide() end
     for _, r in ipairs(t.rows) do r:Hide() end
     for _, b in ipairs(t.btns) do b:Hide() end
+    for _, fs in ipairs(t.fish) do fs:Hide() end
 
     local skill, max = self:GetSkill(def)
     t.icon:SetTexture(def.icon)
@@ -226,6 +229,17 @@ function PP:RefreshTracker()
         end
     end
 
+    -- fishing: what this zone needs, and about how many catches to the next point
+    if def.key == "fishing" and self.FishingGuideLines then
+        for i, line in ipairs(self:FishingGuideLines()) do
+            local fs = t.fish[i]
+            if not fs then break end
+            fs:SetText(line[1])
+            fs:SetTextColor(unpack(line[2]))
+            y = Put(t, fs, H(fs, 16) + 2, y)
+        end
+    end
+
     -- training alert
     local _, nxt = self:RankInfo(def, skill, max)
     local msg
@@ -237,6 +251,10 @@ function PP:RefreshTracker()
         else
             msg = nxt.name .. " at level " .. nxt.level
         end
+    end
+    -- fishing ranks come from a book and a quest, not only a trainer: say which
+    if msg and skill and def.key == "fishing" and self.FishingRankHint then
+        msg = self:FishingRankHint(skill, max) or msg
     end
     if not msg and skill then
         local rec = self:RecipeToLearn(def, self:StepFor(def, skill), skill)

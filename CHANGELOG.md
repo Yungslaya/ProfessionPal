@@ -2,6 +2,16 @@
 
 Every released version, newest first.
 
+## 1.7.0 (2026-11-28)
+
+- **Fishing helper.** With your pole on, press Space to cast, Space again on the splash to reel in. If your pole has no lure, the first press puts your best lure on. It never fishes by itself: one press, one action.
+- **Space goes back to normal.** Space is only the fishing key while your pole is on and you stand still. Moving, mounting, a fight or taking the pole off gives it back.
+- **Fishing window.** `/prof fish` shows your skill, the skill this zone needs, about how many catches to your next point, and what you caught here. Buttons put your best pole and fishing gear on, and your weapons back.
+- **Pick your key.** Settings > Fishing changes the key, the lure step, auto loot and a louder splash sound. Double right-click to cast is there too (off by default).
+- **Wider buttons.** The buttons under the profession guide fit their words better.
+
+Fully restart WoW after updating (new files were added).
+
 ## 1.6.0 (2026-11-21)
 
 - **New look.** Every window and the tracker have a stone frame with gold corners, new fonts and red gold-edged buttons. Our other addons now look the same.

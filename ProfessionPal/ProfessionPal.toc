@@ -3,7 +3,7 @@
 ## Title: ProfessionPal
 ## Notes: Simple profession leveling guide for all professions. Type /prof
 ## Author: Yungslaya
-## Version: 1.6.0
+## Version: 1.7.0
 ## SavedVariables: ProfessionPalDB
 ## OptionalDeps: TomTom, ShortestPathForever
 ## IconTexture: Interface\Icons\Trade_Mining
@@ -29,12 +29,14 @@ Data_Enchanting.lua
 Data_Cooking.lua
 Data_FirstAid.lua
 Data_Fishing.lua
+Data_FishingHelper.lua
 Data_GearOther.lua
 Data_Recipes.lua
 Data_SkillUp.lua
 Gear.lua
 UI.lua
 Tracker.lua
+Fishing.lua
 AutoLearn.lua
 Import.lua
 Harvest.lua

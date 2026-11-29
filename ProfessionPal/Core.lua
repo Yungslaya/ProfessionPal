@@ -197,6 +197,20 @@ local DEFAULTS = {
     hudHoverKey = "ALT",   -- gathering HUD: hold this to read node names (ALT, CTRL, SHIFT or ALWAYS)
     minimapButton = true,  -- minimap button that opens the guide
     minimapAngle = 200,    -- where the minimap button sits around the edge, in degrees
+    fishKey = true,        -- fishing: one key casts and reels in while a pole is on
+    fishKeyName = "SPACE", -- fishing: the key that is borrowed
+    fishStill = true,      -- fishing: only borrow the key while you stand still
+    fishLure = true,       -- fishing: the key puts the best lure on first (one press)
+    fishAutoLoot = true,   -- fishing: auto loot while the pole is on (your own setting is put back)
+    fishSound = true,      -- fishing: louder splash while the pole is on (your sound is put back)
+    fishDouble = false,    -- fishing: double right-click casts (OFF by default)
+    fishSign = true,       -- fishing: the "SPACE = FISH" sign
+    fishSignScale = 1.0,
+    fishSignAlpha = 0.6,
+    fishSignPoint = nil,
+    fishLog = {},          -- fishing: catches per zone
+    fishChars = {},        -- fishing: per character (saved weapons, catches since the last point)
+    fishCVars = {},        -- fishing: game settings to put back
 }
 
 function PP:StarterSetup(restore)
@@ -951,5 +965,6 @@ SlashCmdList.PROFESSIONPAL = function(msg)
     elseif command == "debug" and PP.FarmDebugCommand then PP:FarmDebugCommand(arg)
     elseif command == "farm" and PP.ToggleFarmPlanner then PP:ToggleFarmPlanner()
     elseif command == "minimap" and PP.MinimapButtonCommand then PP:MinimapButtonCommand()
+    elseif (command == "fish" or command == "fishing") and PP.FishingCommand then PP:FishingCommand(arg)
     elseif PP.Toggle then PP:Toggle() end
 end
