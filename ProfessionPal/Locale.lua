@@ -48,7 +48,7 @@ local function zoneLine(text)
     if body:sub(1, 4) == "or  " then lead, body = (lines["or"] or "or") .. "  ", body:sub(5) end
     local here = body:find("   - you are here", 1, true)
     if here then body = body:sub(1, here - 1) end
-    local zone, level = body:match("^(.-)   %(level (%d+)%)$")
+    local zone, level = body:match("^(.-)   %(level ([%d%-]+)%)$")   -- "level 12" or "level 1-10"
     zone = zone or body
     if not (PP.ZONE_MAP and PP.ZONE_MAP[zone]) then return nil end
     local out = lead .. (zoneName(zone) or zone)

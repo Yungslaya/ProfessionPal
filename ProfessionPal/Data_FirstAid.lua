@@ -1,5 +1,5 @@
 --[[ ProfessionPal - First Aid (WoW: Forever)
-  SOURCE (read 2026-11-04): Icy Veins Forever First Aid guide (bandage plan 1-300, trainers)
+  SOURCE (read 2026-11-04, checked again 2026-11-29: no changes needed): Icy Veins Forever First Aid guide (bandage plan 1-300, trainers)
     https://www.icy-veins.com/wow-forever/first-aid
   Forever First Aid can also make healing potions (Icy Veins); this guide uses bandages.
   Expert = book "Expert First Aid - Under Wraps" (vendor). Artisan = quest "Triage", level 35.

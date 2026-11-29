@@ -1,6 +1,6 @@
 --[[ ProfessionPal - Blacksmithing data (WoW: Forever)
 
-  SOURCES (read 2026-11-04, launch day):
+  SOURCES (read 2026-11-04, launch day; checked again 2026-11-29: both guides unchanged):
     Icy Veins - WoW Forever Blacksmithing Leveling Guide (updated Nov 4 2026)
       https://www.icy-veins.com/wow-forever/blacksmithing-leveling-guide
       -> steps 1-225, crafts, materials, trainers + /mappin coords, rank level needs
@@ -12,8 +12,8 @@
       Pexmit (rare demon, Mount Hyjal, no coords listed)
 
   NOT VERIFIED:
-    - 225-300 is Wowhead's planner table. It is expensive (lots of Thorium + new
-      Azerothium Bars). Nobody has tested it on live servers yet.
+    - 225-300 is Wowhead's step table (Wowhead now calls it "Tried & Tested in Forever").
+      It is expensive (lots of Thorium + new Azerothium Bars). We have not played it ourselves.
     - Pexmit is a RARE spawn in Mount Hyjal. He may be hard to find.
     - Which crafts need an anvil (marked "anvil") is from Classic.
 ]]
@@ -38,7 +38,7 @@ end
 -- Trainers (Icy Veins). Each list = trainers whose HIGHEST rank is that one.
 local APP = {
     Alliance = {
-        T(10, "Dane Lindgren", "Dwarven District, Stormwind City", 1453, 69.4, 52.9),
+        T(10, "Dane Lindgren", "Dwarven District, Stormwind City", 1453, 64.0, 37.2),
         T(11, "Groum Stonebeard", "The Great Forge, Ironforge", 1455, 52.3, 41.9),
         T(12, "Smith Argus", "Goldshire, Elwynn Forest", 1429, 41.7, 65.5),
         T(13, "Tognus Flintfire", "Kharanos, Dun Morogh", 1426, 45.3, 51.9),
@@ -57,7 +57,7 @@ local APP = {
 }
 local JOUR = {
     Alliance = {
-        T(5, "Therum Deepforge", "Dwarven District, Stormwind City", 1453, 69.1, 52.9),
+        T(5, "Therum Deepforge", "Dwarven District, Stormwind City", 1453, 63.4, 37.2),
         T(6, "Rotgath Stonebeard", "The Great Forge, Ironforge", 1455, 52.4, 42.6),
         T(7, "Clarise Gnarltree", "Darkshire, Duskwood", 1431, 74.0, 48.5),
     },

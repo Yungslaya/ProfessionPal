@@ -281,7 +281,7 @@ function PP.ParseGuide(text)
                     r.zoneList.Alliance[#r.zoneList.Alliance + 1] = { z, "" }
                 end
                 r.nodes = {}
-                if not r.crafts then r.crafts = nil end
+                r.zones = nil   -- a plain list here; Mining reads "zones" as its own zone keys and found none
             end
             steps[#steps + 1] = r
         end

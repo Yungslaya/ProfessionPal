@@ -1,8 +1,8 @@
 --[[ ProfessionPal - Alchemy (WoW: Forever)
-  SOURCES (read 2026-11-04):
+  SOURCES (read 2026-11-04, checked again 2026-11-29: no changes needed):
     Icy Veins Forever Alchemy Leveling Guide -> 1-225 steps, trainers, ranks
       https://www.icy-veins.com/wow-forever/alchemy-leveling-guide
-    Wowhead Forever Alchemy Leveling Guide 1-300 -> 225-300 steps (not tested live yet)
+    Wowhead Forever Alchemy Leveling Guide 1-300 -> 225-300 steps (its "Tried & Tested in Forever" path, version 2)
       https://www.wowhead.com/forever/profession-leveling-guides/alchemy
   Zephras Isle map ID fixed to 2521 (Icy Veins printed 2991 on this page; Wowhead Forever uses 2521).
   Stormwind trainers moved to WoW Forever's (modern) Stormwind map coordinates.
@@ -23,7 +23,7 @@ PP:AddProfession{
     trainers = PP.TrainerRanks({
         [1] = {
             A = {
-                { "Tel'Athir", "Mage Quarter, Stormwind City", 1453, 62.7, 90.8 },
+                { "Tel'Athir", "Mage Quarter, Stormwind City", 1453, 55.4, 85.6 },
                 { "Vosur Brakthel", "Tinker Town, Ironforge", 1455, 66.3, 55.7 },
                 { "Milla Fairancora", "Craftsmen's Terrace, Darnassus", 1457, 55.4, 22.7 },
                 { "Cyndra Kindwhisper", "Dolanaar, Teldrassil", 1438, 57.6, 60.6 },
@@ -45,7 +45,7 @@ PP:AddProfession{
         },
         [2] = {
             A = {
-                { "Lilyssia Nightbreeze", "Mage Quarter, Stormwind City", 1453, 62.9, 91.2 },
+                { "Lilyssia Nightbreeze", "Mage Quarter, Stormwind City", 1453, 55.6, 85.8 },
                 { "Sylvanna Forestmoon", "Craftsmen's Terrace, Darnassus", 1457, 56.4, 24.2 },
                 { "Tally Berryfizz", "Tinker Town, Ironforge", 1455, 67.2, 54.2 },
                 { "Alchemist Narett", "Theramore Isle, Dustwallow Marsh", 1445, 64, 47.7 },

@@ -1,10 +1,12 @@
 --[[ ProfessionPal - Tailoring (WoW: Forever)
-  SOURCES (read 2026-11-04):
+  SOURCES (read 2026-11-04, checked again 2026-11-29):
     Icy Veins Forever Tailoring Leveling Guide -> 1-225, trainers, ranks
       https://www.icy-veins.com/wow-forever/tailoring-leveling-guide
-    Wowhead Forever Tailoring Leveling Guide -> 225-300 (not tested live yet)
+    Wowhead Forever Tailoring Leveling Guide -> 225-300 (its "Tried & Tested in Forever" path, version 2)
       https://www.wowhead.com/forever/profession-leveling-guides/tailoring
   NOTE: Runecloth Cuffs pattern comes from Pexmit (rare demon, Mount Hyjal).
+  Venomspew patterns (Mishta, Silithus) need Cenarion Circle rep: Gloves Friendly, Cord and Footpads Honored
+  (Wowhead Forever tailoring planner, read 2026-11-29).
 ]]
 local _, PP = ...
 
@@ -111,13 +113,13 @@ PP:AddProfession{
           tip = "Buy the pattern (Meilosh, Timbermaw rep).",
           mats = { { 14048, 64, "Bolt of Runecloth" }, { 7076, 24, "Essence of Earth" }, { 12803, 24, "Living Essence" }, { 14227, 16, "Ironweb Spider Silk" } } },
         { from = 285, to = 292, text = "Venomspew Gloves", crafts = 7, total = true, src = "wowhead",
-          tip = "Buy the pattern (Mishta).",
+          tip = "Buy the pattern (Mishta, Silithus). Needs Cenarion Circle Friendly.",
           mats = { { 14048, 28, "Bolt of Runecloth" }, { 14343, 7, "Small Brilliant Shard" }, { 7082, 21, "Essence of Air" }, { 14341, 42, "Rune Thread" } } },
         { from = 292, to = 299, text = "Venomspew Cord", crafts = 9, total = true, src = "wowhead",
-          tip = "Buy the pattern (Mishta).",
+          tip = "Buy the pattern (Mishta, Silithus). Needs Cenarion Circle Honored.",
           mats = { { 14048, 54, "Bolt of Runecloth" }, { 14343, 9, "Small Brilliant Shard" }, { 7082, 27, "Essence of Air" }, { 14341, 54, "Rune Thread" } } },
         { from = 299, to = 300, text = "Venomspew Footpads", crafts = 4, total = true, src = "wowhead",
-          tip = "Buy the pattern (Mishta).",
+          tip = "Buy the pattern (Mishta, Silithus). Needs Cenarion Circle Honored.",
           mats = { { 14048, 20, "Bolt of Runecloth" }, { 14343, 4, "Small Brilliant Shard" }, { 7082, 12, "Essence of Air" }, { 14341, 24, "Rune Thread" } } },
     },
 }

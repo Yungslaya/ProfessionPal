@@ -122,7 +122,11 @@ function PP:SetGatherHUD(on)
         call(Minimap, "SetFrameStrata", "BACKGROUND")
         call(Minimap, "EnableMouse", false)          -- clicks go to the world, not the map
         call(Minimap, "EnableMouseWheel", false)
-        if self.db.hudRotate ~= false then setCVar("rotateMinimap", "1") end   -- up = the way you face
+        if self.db.hudRotate ~= false then
+            -- keep your own setting in saved settings too, so a reload or crash mid-fight can't lose it
+            if saved.rotate then self.db.hudRotatePrev = saved.rotate end
+            setCVar("rotateMinimap", "1")   -- up = the way you face
+        end
         combatHidden = false
         self.hudHover = false
         self:ApplyGatherHUD()
@@ -148,6 +152,7 @@ function PP:SetGatherHUD(on)
         if s.clicks ~= nil then call(Minimap, "SetMouseClickEnabled", s.clicks) end
         if s.wheel ~= nil then call(Minimap, "EnableMouseWheel", s.wheel) end
         if s.rotate and getCVar("rotateMinimap") ~= s.rotate then setCVar("rotateMinimap", s.rotate) end
+        self.db.hudRotatePrev = nil
         showParts()
         combatHidden = false
         counter()
@@ -263,11 +268,25 @@ events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:RegisterEvent("PLAYER_LOGOUT")
 events:RegisterEvent("MODIFIER_STATE_CHANGED")
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_ENTERING_WORLD" then
+        -- the HUD was still on at a reload, logout or crash: give back your own minimap rotation
+        local prev = PP.db and PP.db.hudRotatePrev
+        if not saved and prev ~= nil then
+            if getCVar("rotateMinimap") ~= prev then setCVar("rotateMinimap", prev) end
+            PP.db.hudRotatePrev = nil
+        end
+        return
+    end
     if not saved or not PP.db then return end
     if event == "MODIFIER_STATE_CHANGED" then
         PP:GatherHUDHoverCheck()
     elseif event == "PLAYER_LOGOUT" then
+        -- a fight blocks moving the minimap back, but the rotation setting can always be put back
+        if PP:InCombat() and saved.rotate and getCVar("rotateMinimap") ~= saved.rotate then
+            setCVar("rotateMinimap", saved.rotate)
+        end
         PP:SetGatherHUD(false)
     elseif event == "PLAYER_REGEN_DISABLED" and PP.db.hudHideCombat then
         combatHidden = true

@@ -1,6 +1,10 @@
 --[[ ProfessionPal - Cooking (WoW: Forever)
-  SOURCE (read 2026-11-04): Icy Veins Forever Cooking Leveling Guide (full 1-300)
+  SOURCE (read 2026-11-04, checked again 2026-11-29): Icy Veins Forever Cooking Leveling Guide (full 1-300)
     https://www.icy-veins.com/wow-forever/cooking-leveling-guide
+  Checked 2026-11-29 against the Wowhead Forever Cooking guide (trainers, book vendors, quest):
+    https://www.wowhead.com/forever/guide/professions/cooking/overview-leveling
+  Stephen Ryback: both guides give 78.2 53.0, already on Forever's (modern) Stormwind map.
+  It had been converted a second time to 80.4 65.4. NOT SEEN IN GAME.
   Expert = Expert Cookbook (vendor). Artisan = quest "Clamlette Surprise", level 35.
   NOT VERIFIED: Mount Hyjal map ID 2482 (new zone).
 ]]
@@ -8,7 +12,7 @@ local _, PP = ...
 
 local COOKS = {
     A = {
-        { "Stephen Ryback", "Old Town, Stormwind City", 1453, 80.4, 65.4 },
+        { "Stephen Ryback", "Old Town, Stormwind City", 1453, 78.2, 53.0 },
         { "Daryl Riknussun", "The Great Forge, Ironforge", 1455, 60.4, 38 },
         { "Alegorn", "Craftsmen's Terrace, Darnassus", 1457, 49.8, 21 },
         { "Tomas", "Goldshire, Elwynn Forest", 1429, 44.2, 66 },

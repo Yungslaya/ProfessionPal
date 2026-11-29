@@ -2,6 +2,23 @@
 
 Every released version, newest first.
 
+## 1.8.0 (2026-11-29)
+
+- **Rest button at campfires.** Sit at a campfire and a big button counts down the minute. It turns green when your camp buffs are in; click it to stand up.
+- **Sleeping bag too.** When your Cozy Sleeping Bag is ready, the button puts it down with one click. It also shows when someone in your group puts one down by you. It counts your Well-Rested stacks and turns green at 3.
+- **Yours to set.** Drag the button anywhere. Settings > Camp changes its size or turns it off. `/prof camp` does the same.
+- **Bite-timing bar.** While your line is out, the fishing sign shows a bar. It learns from your own catches when fish usually bite and turns green with **WATCH FOR THE SPLASH!** at that time. WoW never tells addons about a bite, so watch and listen for the splash, then press your key.
+- **Hear the splash.** Music and background sound turn off while your pole is on, and come back when you take it off. Turn it off in Settings > Fishing.
+- **Bobber hint fixed.** The sign said the bobber was too far on every cast. Now it only says so when your key really can't reach it.
+- **Stormwind trainer pins fixed.** Alchemy, Blacksmithing, Engineering, Cooking and Fishing trainers in Stormwind now point to the right spot.
+- **Boats and zones for Forever.** Travel times know the one-way Menethil boat, the Riverglades boat and the Zephras Isle airships. Mount Hyjal and Shen'dralas are on the list, with new zone levels.
+- **Tracker stays out of fights.** When it hides in combat, clicks there no longer open the guide.
+- **Minimap rotation comes back.** A reload during a fight with the Gathering HUD on no longer leaves your minimap spinning.
+- **Known recipes kept.** Gear picks remember your recipes even when the game forgets your realm name.
+- **Smaller fixes.** Shared Mining guides keep their zones, staves count spell power, Guide size also sizes the gear windows, and the rest button is steadier.
+
+Fully restart WoW after updating (a new file was added).
+
 ## 1.7.0 (2026-11-28)
 
 - **Fishing helper.** With your pole on, press Space to cast, Space again on the splash to reel in. If your pole has no lure, the first press puts your best lure on. It never fishes by itself: one press, one action.

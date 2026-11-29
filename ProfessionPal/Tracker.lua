@@ -73,13 +73,14 @@ function PP:BuildTracker()
     end)
     t:SetScript("OnClick", function(self)
         if self.dragged then self.dragged = false return end
+        if PP.inCombat and PP.db.trackerHideCombat then return end   -- hidden in a fight: clicks do nothing
         PP:Toggle()
     end)
     t:SetScript("OnEnter", function(self)
         if GameTooltip then
             GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-            GameTooltip:SetText("Click: open guide")
-            if not PP.db.trackerLocked then GameTooltip:AddLine("Drag: move", 1, 1, 1) end
+            GameTooltip:SetText(PP.T("Click: open guide"))
+            if not PP.db.trackerLocked then GameTooltip:AddLine(PP.T("Drag: move"), 1, 1, 1) end
             GameTooltip:Show()
         end
     end)
@@ -118,6 +119,9 @@ function PP:BuildTracker()
     pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_ENABLED")
     ev:SetScript("OnEvent", function(_, e)
         PP.inCombat = (e == "PLAYER_REGEN_DISABLED")
+        -- REGEN_DISABLED runs just before the combat lock, so the box can still be hidden here.
+        -- Fading alone left it clickable (it opened the guide mid-fight and ate clicks).
+        if PP.inCombat and PP.db.trackerHideCombat and not PP:InCombat() then t:Hide() end
         PP:ApplyTrackerAlpha()
         if not PP.inCombat then PP:RefreshTracker() end
     end)

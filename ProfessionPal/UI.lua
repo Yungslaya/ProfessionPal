@@ -288,8 +288,8 @@ function PP:BuildUI()
         end)
         b:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText("Show on map", 1, 1, 1)
-            GameTooltip:AddLine("Opens the map here and marks where to farm.", nil, nil, nil, true)
+            GameTooltip:SetText(PP.T("Show on map"), 1, 1, 1)
+            GameTooltip:AddLine(PP.T("Opens the map here and marks where to farm."), nil, nil, nil, true)
             GameTooltip:Show()
         end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -832,7 +832,7 @@ function PP:RefreshShop()
     local extra = {}
     for _, n in ipairs(notes or {}) do extra[#extra + 1] = n end
     if #list == 0 then
-        extra[#extra + 1] = def.gather and "Nothing to buy. Just go mine!" or "Nothing to buy for this part."
+        extra[#extra + 1] = def.gather and "Nothing to buy. Go gather." or "Nothing to buy for this part."
     end
     if def.tool then extra[#extra + 1] = "Keep a " .. def.tool[2] .. " in your bags." end
     local cost = self.ShoppingCost and self:ShoppingCost(list)
@@ -1245,7 +1245,8 @@ function PP:BuildSettings()
                 elseif field=="hudCounter" and PP.GatherCountRefresh then PP:GatherCountRefresh()
                 elseif field=="hudRotate" and PP.GatherHUDOn and PP:GatherHUDOn() then PP:SetGatherHUD(false); PP:SetGatherHUD(true)
                 elseif field=="minimapButton" and PP.MinimapButtonUpdate then PP:MinimapButtonUpdate()
-                elseif field:sub(1,4)=="fish" and PP.FishingSync then PP:FishingSync() end
+                elseif field:sub(1,4)=="fish" and PP.FishingSync then PP:FishingSync()
+                elseif field=="campButton" and PP.CampSync then PP:CampSync() end
             end)
         c:SetPoint("TOPLEFT", s, "TOPLEFT", 24, y)
         y = y - 40
@@ -1302,6 +1303,8 @@ function PP:BuildSettings()
     AddStepper("Guide size", "scale", 0.8, 1.5, function(v)
         PP.frame:SetScale(v)
         if PP.shop then PP.shop:SetScale(v) end
+        if PP.gearWin then PP.gearWin:SetScale(v) end
+        if PP.gearShop then PP.gearShop:SetScale(v) end
     end)
 
     -- role for "Gear for you"
@@ -1443,6 +1446,8 @@ function PP:BuildSettings()
     AddCheck("Key puts a lure on first", "fishLure")
     AddCheck("Auto loot while fishing", "fishAutoLoot")
     AddCheck("Louder splash while fishing", "fishSound")
+    AddCheck("Music and background off while fishing", "fishQuiet")
+    AddCheck("Bite-timing bar on the sign", "fishBiteBar")
     AddCheck("Double right-click casts", "fishDouble")
     AddCheck("Show the fishing sign", "fishSign")
     AddStepper("Sign size", "fishSignScale", 0.7, 1.6, function() if PP.FishingApplySign then PP:FishingApplySign() end end)
@@ -1450,6 +1455,20 @@ function PP:BuildSettings()
     local fishWinBtn = Button(s, "Fishing window", 170, 30, function() if PP.ToggleFishing then PP:ToggleFishing() end end)
     fishWinBtn:SetPoint("TOPLEFT", s, "TOPLEFT", 24, y)
     y = y - 42
+
+    -- rest button (/prof camp)
+    local campHead = Head(s, 16)
+    campHead:SetPoint("TOPLEFT", s, "TOPLEFT", 24, y - 8)
+    campHead:SetText("CAMP")
+    y = y - 30
+    local campNote = Text(s, 13, C.white)
+    campNote:SetPoint("TOPLEFT", s, "TOPLEFT", 30, y)
+    campNote:SetWidth(406)
+    campNote:SetText("Sit at a campfire or use a sleeping bag, and a button shows. It turns green when you can get up.")
+    y = y - 52
+    AddCheck("Rest button", "campButton")
+    AddStepper("Button size", "campScale", 0.7, 1.6, function() if PP.CampApply then PP:CampApply() end end)
+    AddStepper("Button background", "campAlpha", 0, 1, function() if PP.CampApply then PP:CampApply() end end, "Lighter", "Darker")
 
     y = y - 4
     local reset = Button(s, "Reset positions", 170, 30, function()
@@ -1461,6 +1480,7 @@ function PP:BuildSettings()
             PP.tracker:ClearAllPoints()
             PP.tracker:SetPoint("RIGHT", UIParent, "RIGHT", -40, 120)
         end
+        if PP.CampResetPosition then PP:CampResetPosition() end
         PP.db.fishSignPoint = nil
         local sign = PP.Fish and PP.Fish.sign
         if sign then

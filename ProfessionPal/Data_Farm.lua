@@ -5,8 +5,10 @@
             where the beasts that drop it start.
   ZONE_LEVEL: map ID -> lowest and highest monster level in the zone.
 
-  NOT VERIFIED: skill numbers and zone levels are the Classic ones; WoW: Forever may differ.
-  Riverglades and Zephras Isle levels are guesses.
+  Skill numbers: checked 2026-11-29 against Wowhead Forever herb + vein lists (same as Classic).
+  Zone levels: Classic numbers, except The Hinterlands, Zephras Isle and Riverglades (Wowhead Forever
+  zone list, read 2026-11-29) and Shen'dralas + Mount Hyjal (Warcraft Wiki only). Other zones may differ
+  by a few levels on Wowhead's list; see REVIEW-2026-11.md.
 ]]
 
 local _, PP = ...
@@ -42,13 +44,14 @@ PP.FARMABLE = {
 PP.ZONE_LEVEL = {
     [1411] = { 1, 10 }, [1412] = { 1, 10 }, [1413] = { 10, 25 }, [1416] = { 30, 40 }, [1417] = { 30, 40 },
     [1418] = { 35, 45 }, [1419] = { 45, 55 }, [1420] = { 1, 10 }, [1421] = { 10, 20 }, [1422] = { 51, 58 },
-    [1423] = { 53, 60 }, [1424] = { 20, 30 }, [1425] = { 40, 50 }, [1426] = { 1, 10 }, [1427] = { 43, 50 },
+    [1423] = { 53, 60 }, [1424] = { 20, 30 }, [1425] = { 41, 56 }, [1426] = { 1, 10 }, [1427] = { 43, 50 },
     [1428] = { 50, 58 }, [1429] = { 1, 10 }, [1431] = { 18, 30 }, [1432] = { 10, 20 }, [1433] = { 15, 25 },
     [1434] = { 30, 45 }, [1435] = { 35, 45 }, [1436] = { 10, 20 }, [1437] = { 20, 30 }, [1438] = { 1, 10 },
     [1439] = { 10, 20 }, [1440] = { 18, 30 }, [1441] = { 25, 35 }, [1442] = { 15, 27 }, [1443] = { 30, 40 },
     [1444] = { 40, 50 }, [1445] = { 35, 45 }, [1446] = { 40, 50 }, [1447] = { 45, 55 }, [1448] = { 48, 55 },
     [1449] = { 48, 55 }, [1451] = { 55, 60 }, [1452] = { 55, 60 },
-    [2521] = { 1, 10 }, [2548] = { 25, 40 },   -- Zephras Isle, Riverglades: guesses
+    [2521] = { 1, 12 }, [2548] = { 36, 44 },   -- Zephras Isle, Riverglades: Wowhead Forever zone pages (read 2026-11-29)
+    [2652] = { 35, 45 }, [2482] = { 55, 60 },  -- Shen'dralas, Mount Hyjal: Warcraft Wiki only, not on Wowhead yet
 }
 
 --[[ BEST_ZONES: the 1-2 best zones to farm each ore and herb, best first (map IDs).

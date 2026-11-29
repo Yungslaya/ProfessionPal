@@ -8,6 +8,11 @@
   The same Cloudy/Azure starter pieces exist twice; only Cloudy is kept.
   School spell power (fire/frost/shadow/arcane/nature/holy) is in PP.GearSchool.
 
+  CHECKED AGAIN 2026-11-29 (45 rows vs Wowhead Forever item tooltips, wowhead.com/forever/item=<id>):
+    all matched but four Enchanting staves. Glimmering Staff, Soulstaff, Radiant Staff: the number is
+    spell power (damage and healing). Dreamstaff: 35 spell power + 70 more healing. Fixed.
+    "heal" in a row = healing on top of "sp" (tooltip healing minus tooltip damage).
+
   NOT A GUIDE PICK: ranked by stats in Gear.lua (no Forever "worth crafting" list yet).
   Row: { itemID, name, skill, reqLevel, itemClass, subclass, slot, quality, "T"/"P", specSpell, stats }
 ]]
@@ -390,12 +395,12 @@ PP.GearLists.enchanting = {
 {11288,"Greater Magic Wand",70,13,2,19,15,2,"T",0,{sp=2}},
 {11289,"Lesser Mystic Wand",155,26,2,19,15,2,"T",0,{int=4}},
 {249385,"Brilliant Wand",275,55,2,19,15,3,"P",0,{int=7,sp=9}},
-{249392,"Glimmering Staff",140,25,2,10,17,3,"P",0,{int=11,dps=18.41,heal=34,sta=11}},
-{249393,"Soulstaff",140,25,2,10,17,3,"P",0,{dps=18.33,spi=11,heal=34,sta=11}},
+{249392,"Glimmering Staff",140,25,2,10,17,3,"P",0,{int=11,dps=18.41,sp=34,sta=11}},
+{249393,"Soulstaff",140,25,2,10,17,3,"P",0,{dps=18.33,spi=11,sp=34,sta=11}},
 {249394,"Orb of Mystic Insight",140,25,4,-5,23,3,"P",0,{int=6,sp=7}},
 {249395,"Orb of Souls",140,25,4,-5,23,3,"P",0,{spi=6,heal=9,sp=4}},
-{249453,"Radiant Staff",220,45,2,10,17,3,"P",0,{int=19,dps=32.29,heal=56,sta=19}},
-{249454,"Dreamstaff",220,45,2,10,17,3,"P",0,{dps=32.29,spi=19,heal=105,sta=19}},
+{249453,"Radiant Staff",220,45,2,10,17,3,"P",0,{int=19,dps=32.29,sp=56,sta=19}},
+{249454,"Dreamstaff",220,45,2,10,17,3,"P",0,{dps=32.29,spi=19,heal=70,sp=35,sta=19}},
 {249455,"Truesilver Conduit",220,45,4,-5,23,3,"P",0,{int=8,sp=10,sta=8}},
 {249456,"Twisting Essence Jar",220,45,4,-5,23,3,"P",0,{spi=8,heal=13,sp=6,sta=8}},
 }

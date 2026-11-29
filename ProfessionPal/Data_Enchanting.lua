@@ -1,8 +1,8 @@
 --[[ ProfessionPal - Enchanting (WoW: Forever)
-  SOURCES (read 2026-11-04):
+  SOURCES (read 2026-11-04, checked again 2026-11-29: no changes needed):
     Icy Veins Forever Enchanting Leveling Guide -> 1-225, trainers, ranks
       https://www.icy-veins.com/wow-forever/enchanting-leveling-guide
-    Wowhead Forever Enchanting Leveling Guide -> 225-300 (not tested live yet)
+    Wowhead Forever Enchanting Leveling Guide -> 225-300 (its "Tried & Tested in Forever" path, version 2)
       https://www.wowhead.com/forever/profession-leveling-guides/enchanting
   NOTE: Artisan trainer Annora is inside Uldaman (dungeon).
 ]]

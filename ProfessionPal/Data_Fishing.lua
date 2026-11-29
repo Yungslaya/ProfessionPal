@@ -1,6 +1,8 @@
 --[[ ProfessionPal - Fishing (WoW: Forever)
-  SOURCE (read 2026-11-04): Icy Veins Forever Fishing Leveling Guide (1-300, spots, trainers)
+  SOURCE (read 2026-11-04, checked again 2026-11-29): Icy Veins Forever Fishing Leveling Guide (1-300, spots, trainers)
     https://www.icy-veins.com/wow-forever/fishing-leveling-guide
+  NOT SURE: Arnold Leland. This file has 45.4 57.6 (Wowhead Forever NPC page, 2026-11-04). The Icy Veins
+  guide and the Wowhead Forever Fishing guide both say 55.0 69.6. Check in game.
   Expert = book "Expert Fishing - The Bass and You" (Old Man Heming, Booty Bay), level 20.
   Artisan = Nat Pagle's quest (Dustwallow Marsh), level 35.
 ]]
@@ -8,7 +10,7 @@ local _, PP = ...
 
 local TRAINERS = {
     A = {
-        { "Arnold Leland", "Canal by the Trade District, Stormwind City", 1453, 45.4, 57.6 },
+        { "Arnold Leland", "Canal by the Trade District, Stormwind City", 1453, 55.0, 69.6 },
         { "Grimnur Stonebrand", "Forlorn Cavern, Ironforge", 1455, 48.4, 6.4 },
         { "Astaia", "Temple Gardens, Darnassus", 1457, 47.6, 56.6 },
         { "Lee Brown", "Goldshire, Elwynn Forest", 1429, 47.6, 62.2 },

@@ -1,6 +1,10 @@
 --[[ ProfessionPal - Fishing helper data (WoW: Forever)
-  SOURCE (read 2026-11-28): Icy Veins Forever Fishing Guide + Fishing Leveling Guide, and
-  Wowhead Forever (fishing guide, spell and item pages).
+  SOURCE (read 2026-11-28, checked again 2026-11-29): Icy Veins Forever Fishing Guide + Fishing
+  Leveling Guide, and Wowhead Forever (fishing guide, spell and item pages).
+    https://www.icy-veins.com/wow-forever/fishing
+    https://www.icy-veins.com/wow-forever/fishing-leveling-guide
+    https://www.wowhead.com/forever/guide/professions/fishing/overview-leveling
+  2026-11-29: Ravaged Fishing Pole needs level 20 (Wowhead Forever item 285094 tooltip).
 
   Zone numbers ("no fish get away at this skill"): the guides only give four of them
   (starter zones 25, capital cities 75, Stranglethorn Vale and Dustwallow Marsh 225,
@@ -21,7 +25,7 @@ D.poles = {
     [6256]   = { bonus = 0,  name = "Fishing Pole" },
     [12225]  = { bonus = 3,  skill = 1,   name = "Blump Family Fishing Pole" },
     [6365]   = { bonus = 5,  skill = 10,  level = 5,  name = "Strong Fishing Pole" },
-    [285094] = { bonus = 15, skill = 50,  name = "Ravaged Fishing Pole" },
+    [285094] = { bonus = 15, skill = 50,  level = 20, name = "Ravaged Fishing Pole" },
     [6367]   = { bonus = 20, skill = 100, level = 25, name = "Big Iron Fishing Pole" },
     [19022]  = { bonus = 25, skill = 100, name = "Nat Pagle's Extreme Angler FC-5000" },
     [19970]  = { bonus = 35, skill = 300, name = "Arcanite Fishing Pole" },

@@ -11,9 +11,16 @@
       https://www.icy-veins.com/wow-forever/professions-overview
       -> rank caps + character level needed (gathering: Expert lvl 10, Artisan lvl 25)
 
+  RE-CHECKED 2026-11-29 (all three Icy Veins pages above, unchanged since Nov 3-4): trainers, coords,
+    rank caps, skill ranges, zones and node skill numbers all still match.
+    Wowhead Forever mining node list (skill per vein, same numbers):
+      https://www.wowhead.com/forever/objects/mineral-veins
+    Wowhead Forever Riverglades zone page (Quick Facts: Level 36 - 44):
+      https://www.wowhead.com/forever/zone=16591/riverglades
+
   NOT VERIFIED:
     - Zone level ranges ("lvl") are the old Classic numbers. Forever may differ.
-    - Zephras Isle / Riverglades are new Forever zones; their levels are guesses.
+    - Zephras Isle level is a guess (Wowhead's zone list shows monsters 1-12).
     - Smelting crafts are "about" numbers; skill-ups are random.
 ]]
 
@@ -69,7 +76,7 @@ local Z = {
     durotar    = { "Durotar", "1-10", "Hills from Razor Hill north to Orgrimmar. Smelt at Razor Hill." },
     mulgore    = { "Mulgore", "1-10", "Cave south of Bael'dun Digsite, west of Bloodhoof Village." },
     tirisfal   = { "Tirisfal Glades", "1-10", "From Brill to Agamand Mills, then hills to Deathknell." },
-    zephras    = { "Zephras Isle", "1-10", "From Shen'dar Village go southwest to Falaath Village. Forge in Shen'dar." },
+    zephras    = { "Zephras Isle", "1-12", "From Shen'dar Village go southwest to Falaath Village. Forge in Shen'dar." },
     elwynn     = { "Elwynn Forest", "1-10", "Fargodeep Mine, south of Goldshire. Then the hills east." },
     dunmorogh  = { "Dun Morogh", "1-10", "Around Iceflow Lake, west of Kharanos. Forge in Kharanos." },
     teldrassil = { "Teldrassil", "1-10", "Fel Rock cave, north of Dolanaar. Amber nodes give copper." },
@@ -89,7 +96,7 @@ local Z = {
     felwood    = { "Felwood", "48-55", "Small Thorium Veins along the hills." },
     winter     = { "Winterspring", "55-60", "Circle Lake Kel'Theril from Everlook, then Frostsaber Rock." },
     epl        = { "Eastern Plaguelands", "53-60", "Rich and Small Thorium Veins along the hills." },
-    riverglades = { "Riverglades", nil, "New Forever zone with a lot of Iron. Click Map and follow the dots." },
+    riverglades = { "Riverglades", "36-44", "New Forever zone with a lot of Iron. Click Map and follow the dots." },
 }
 
 PP:AddProfession{

@@ -1,9 +1,10 @@
 --[[ ProfessionPal - Engineering (WoW: Forever)
-  SOURCES (read 2026-11-04):
+  SOURCES (read 2026-11-04, checked again 2026-11-29: both guides unchanged):
     Icy Veins Forever Engineering Leveling Guide -> 1-225, trainers, ranks
       https://www.icy-veins.com/wow-forever/engineering-leveling-guide
-    Wowhead Forever Engineering Leveling Guide -> 225-300 (not tested live yet)
+    Wowhead Forever Engineering Leveling Guide -> 225-300 (Wowhead now calls it "Tried & Tested in Forever")
       https://www.wowhead.com/forever/profession-leveling-guides/engineering
+    Blacksmith Hammer as a tool: both guides say to buy one and keep it in your bags.
   NOT VERIFIED: Mount Hyjal map ID 2482, Zephras Isle 2521.
 ]]
 local _, PP = ...
@@ -12,6 +13,7 @@ PP:AddProfession{
     key = "engineering", name = "Engineering", skillLine = 202, icon = "Interface\\Icons\\Trade_Engineering",
     -- tracker buttons (one click = one cast, like an action bar)
     spells = { { name = "Engineering" } },
+    tool = { 5956, "Blacksmith Hammer" },
     ranks = {
         { name = "Apprentice", cap = 75, skill = 0, level = 0 },
         { name = "Journeyman", cap = 150, skill = 50, level = 10 },
@@ -21,7 +23,7 @@ PP:AddProfession{
     trainers = PP.TrainerRanks({
         [1] = {
             A = {
-                { "Sprite Jumpsprocket", "Dwarven District, Stormwind City", 1453, 67.6, 48.1 },
+                { "Sprite Jumpsprocket", "Dwarven District, Stormwind City", 1453, 61.8, 30.8 },
                 { "Jemma Quikswitch", "Tinker Town, Ironforge", 1455, 67.8, 43.8 },
                 { "Bronk Guzzlegear", "Steelgrill's Depot, Dun Morogh", 1426, 50.2, 50.4 },
                 { "Deek Fizzlebizz", "Stonewrought Dam, Loch Modan", 1432, 45.8, 13.6 },
@@ -40,7 +42,7 @@ PP:AddProfession{
         },
         [2] = {
             A = {
-                { "Lilliam Sparkspindle", "Dwarven District, Stormwind City", 1453, 67.9, 47.8 },
+                { "Lilliam Sparkspindle", "Dwarven District, Stormwind City", 1453, 62.2, 30.4 },
                 { "Trixie Quikswitch", "Tinker Town, Ironforge", 1455, 67.8, 43.2 },
                 { "Finbus Geargrind", "Darkshire, Duskwood", 1431, 77.4, 48.4 },
             },

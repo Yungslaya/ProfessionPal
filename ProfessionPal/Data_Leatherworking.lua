@@ -1,8 +1,10 @@
 --[[ ProfessionPal - Leatherworking (WoW: Forever)
-  SOURCES (read 2026-11-04):
+  SOURCES (read 2026-11-04, checked again 2026-11-29):
     Icy Veins Forever Leatherworking Leveling Guide -> 1-225, trainers, ranks
       https://www.icy-veins.com/wow-forever/leatherworking-leveling-guide
-    Wowhead Forever Leatherworking Leveling Guide -> 225-300 (not tested live yet)
+    Wowhead Forever Leatherworking Leveling Guide -> 225-300 ("Tried & Tested in Forever", version 5,
+      updated 2026-11-23: its 225-230 step is now Rugged Armor Kit, 5 crafts, 25 Rugged Leather.
+      Our 225-230 step is still the older Cured Rugged Hide one; the rest matches.)
       https://www.wowhead.com/forever/profession-leveling-guides/leatherworking
 ]]
 local _, PP = ...

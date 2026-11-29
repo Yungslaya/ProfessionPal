@@ -203,6 +203,8 @@ local DEFAULTS = {
     fishLure = true,       -- fishing: the key puts the best lure on first (one press)
     fishAutoLoot = true,   -- fishing: auto loot while the pole is on (your own setting is put back)
     fishSound = true,      -- fishing: louder splash while the pole is on (your sound is put back)
+    fishQuiet = true,      -- fishing: music and background sound off while the pole is on (put back after)
+    fishBiteBar = true,    -- fishing: bar on the sign with the usual bite time, learned from your catches
     fishDouble = false,    -- fishing: double right-click casts (OFF by default)
     fishSign = true,       -- fishing: the "SPACE = FISH" sign
     fishSignScale = 1.0,
@@ -211,6 +213,10 @@ local DEFAULTS = {
     fishLog = {},          -- fishing: catches per zone
     fishChars = {},        -- fishing: per character (saved weapons, catches since the last point)
     fishCVars = {},        -- fishing: game settings to put back
+    campButton = true,     -- rest button: shows near a campfire or sleeping bag that would help you
+    campScale = 1.0,
+    campAlpha = 0.9,
+    campPoint = nil,
 }
 
 function PP:StarterSetup(restore)
@@ -523,6 +529,8 @@ local ZONE_MAP = {
     ["Moonglade"] = 1450, ["Silithus"] = 1451, ["Winterspring"] = 1452,
     ["Blasted Lands"] = 1419, ["Deadwind Pass"] = 1430,
     ["Zephras Isle"] = 2521, ["Riverglades"] = 2548,
+    -- Wowhead Forever object pages (read 2026-11-29); not seen in game yet
+    ["Mount Hyjal"] = 2482, ["Shen'dralas"] = 2652,
 }
 PP.ZONE_MAP = ZONE_MAP
 
@@ -534,10 +542,11 @@ local HOME_ZONE = {
 
 local worldCache = {}
 -- World position of a map point: continentID, x, y  (nil if the game won't say)
-local function WorldPos(map, x, y)
+-- nocache: your own live position changes all the time, so it is never kept (it grew without end).
+local function WorldPos(map, x, y, nocache)
     if not (map and C_Map and C_Map.GetWorldPosFromMapPos) then return nil end
     local key = map .. ":" .. x .. ":" .. y
-    local c = worldCache[key]
+    local c = not nocache and worldCache[key]
     if c then return c[1], c[2], c[3] end
     local vec = CreateVector2D and safe(CreateVector2D, x, y) or { x = x, y = y }
     local p = pack(safe(C_Map.GetWorldPosFromMapPos, map, vec))
@@ -546,7 +555,7 @@ local function WorldPos(map, x, y)
     local px = pos.x or (pos.GetXY and select(1, pos:GetXY()))
     local py = pos.y or (pos.GetXY and select(2, pos:GetXY()))
     if not (isNum(px) and isNum(py)) then return nil end
-    worldCache[key] = { cont, px, py }
+    if not nocache then worldCache[key] = { cont, px, py } end
     return cont, px, py
 end
 PP.WorldPos = WorldPos   -- map, x, y (0-1) -> continent, world x, world y
@@ -560,7 +569,7 @@ function PP:PlayerWorld()
             local x = pos.x or (pos.GetXY and select(1, pos:GetXY()))
             local y = pos.y or (pos.GetXY and select(2, pos:GetXY()))
             if isNum(x) and isNum(y) then
-                local c, wx, wy = WorldPos(map, x, y)
+                local c, wx, wy = WorldPos(map, x, y, true)
                 if c then return c, wx, wy end
             end
         end
@@ -587,7 +596,14 @@ end
 -- Hubs are on Classic maps (Stormwind on the WoW Forever map). Times are rough minutes.
 -- NOT VERIFIED: WoW Forever's exact boat/portal list (Stormwind harbor <-> Auberdine assumed).
 local HUBS = {
-    sw_harbor   = { 1453, 22.0, 32.0, "Alliance" },  -- Stormwind harbor
+    sw_harbor   = { 1453, 21.8, 56.9, "Alliance" },  -- Stormwind harbor (Auberdine boat)
+    southshore  = { 1424, 50.7, 70.4, "Alliance" },  -- Southshore dock (Hillsbrad)
+    valanaar_a  = { 2521, 65.8, 83.8, "Alliance" },  -- Valanaar Skydocks (Dalaran airship)
+    dalaran     = { 1416, 12.8, 51.2, "Alliance" },  -- Dalaran landing (Alterac Mountains)
+    valanaar_h  = { 2521, 57.7, 81.0, "Horde" },     -- Valanaar (Mulgore airship)
+    skywatcher  = { 1412, 34.3, 26.1, "Horde" },     -- Skywatcher Plateau (Mulgore)
+    steamwheedle= { 1446, 68.6, 23.0, "both" },      -- Steamwheedle Port (Tanaris)
+    powderfuse  = { 2548, 80.6, 54.6, "both" },      -- Powderfuse Port (Riverglades)
     sw_tram     = { 1453, 69.6, 31.4, "Alliance" },  -- Deeprun Tram, Stormwind side
     if_tram     = { 1455, 76.4, 51.2, "Alliance" },  -- Deeprun Tram, Ironforge side
     auberdine   = { 1439, 32.4, 44.0, "Alliance" },  -- Darkshore docks
@@ -600,12 +616,18 @@ local HUBS = {
     ratchet     = { 1413, 63.6, 38.6, "both" },      -- Ratchet docks
     bootybay    = { 1434, 25.8, 73.0, "both" },      -- Booty Bay docks
 }
-local LINKS = {   -- { hub, hub, minutes }
-    { "sw_harbor", "auberdine", 3 }, { "auberdine", "ruttheran", 2 }, { "auberdine", "menethil", 3 },
+-- Routes + docks: Wowhead "Flight Points, Zeppelins, and Ships - WoW: Forever" and Method "All Travel
+-- Routes in WoW Forever" (read 2026-11-29). Ride minutes are rough guesses (no source gives them).
+-- The Auberdine -> Menethil -> Southshore -> Auberdine boat only goes one way.
+local LINKS = {   -- { hub, hub, minutes, oneWay }
+    { "sw_harbor", "auberdine", 3 }, { "auberdine", "ruttheran", 2 },
+    { "auberdine", "menethil", 3, true }, { "menethil", "southshore", 3, true }, { "southshore", "auberdine", 3, true },
     { "menethil", "theramore", 3 }, { "sw_tram", "if_tram", 1.5 },
     { "org_zep", "tirisfal_zep", 3 }, { "org_zep", "gromgol", 3 }, { "tirisfal_zep", "gromgol", 3 },
-    { "ratchet", "bootybay", 3 },
+    { "ratchet", "bootybay", 3 }, { "steamwheedle", "powderfuse", 3 },
+    { "valanaar_a", "dalaran", 3 }, { "valanaar_h", "skywatcher", 3 },
 }
+PP.TRAVEL_LINKS = LINKS   -- for the tests
 local TRAVEL_SPEED = 20     -- yards per second, on foot + flight paths mixed
 local LEG_OVERHEAD = 20     -- seconds per leg (getting on, mounting up)
 
@@ -667,7 +689,8 @@ function PP:TravelTime(map, x, y, me)
         local a, b = index[l[1]], index[l[2]]
         if a and b then
             extra[a] = extra[a] or {}; extra[b] = extra[b] or {}
-            extra[a][b] = l[3] * 60; extra[b][a] = l[3] * 60
+            extra[a][b] = l[3] * 60
+            if not l[4] then extra[b][a] = l[3] * 60 end   -- one-way boats only go a -> b
         end
     end
     -- Dijkstra on a tiny graph
@@ -708,8 +731,9 @@ end
 function PP:ZoneOptions(def, st)
     local list = {}
     local fac = self:Faction()
-    if st.zones and def.zones then
-        for _, key in ipairs(st.zones[fac] or {}) do
+    -- built-in steps keep zone keys per faction; imported guides (saved before the fix too) use zoneList
+    if st.zones and def.zones and type(st.zones[fac]) == "table" then
+        for _, key in ipairs(st.zones[fac]) do
             local z = def.zones[key]
             if z then list[#list + 1] = { name = z[1], level = z[2], tip = z[3] } end
         end
@@ -966,5 +990,6 @@ SlashCmdList.PROFESSIONPAL = function(msg)
     elseif command == "farm" and PP.ToggleFarmPlanner then PP:ToggleFarmPlanner()
     elseif command == "minimap" and PP.MinimapButtonCommand then PP:MinimapButtonCommand()
     elseif (command == "fish" or command == "fishing") and PP.FishingCommand then PP:FishingCommand(arg)
+    elseif (command == "camp" or command == "rest") and PP.CampCommand then PP:CampCommand(arg)
     elseif PP.Toggle then PP:Toggle() end
 end

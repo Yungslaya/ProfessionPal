@@ -127,9 +127,40 @@ function PP:FavorCamp()
     return camps and camps[self:Faction()]
 end
 
-local function CharKey()
-    return (safe(UnitName, "player") or "?") .. "-" .. (safe(GetRealmName) or "")
+-- Per-character key. The game can answer a blank realm name, which made "Name-" a new, empty
+-- character, so the character's GUID is used. Rows saved under "Name-Realm" (or "Name-") are carried over.
+local function plainText(v)
+    if type(v) ~= "string" or v == "" then return nil end
+    if issecretvalue and issecretvalue(v) then return nil end
+    return v
 end
+local carried = {}
+local function CharKey()
+    local name = plainText(safe(UnitName, "player")) or "?"
+    local realm = plainText(safe(GetRealmName))
+    local guid = plainText(safe(UnitGUID, "player"))
+    if not guid then return name .. "-" .. (realm or "") end
+    local db = PP.db
+    if db and not carried[guid] then
+        carried[guid] = true
+        local old = realm and { name .. "-" .. realm, name .. "-" } or { name .. "-" }
+        for _, field in ipairs({ "known", "recipeIDs" }) do
+            local t = db[field]
+            if type(t) == "table" and t[guid] == nil then
+                for _, k in ipairs(old) do
+                    if type(t[k]) == "table" then
+                        local copy = {}
+                        for a, b in pairs(t[k]) do copy[a] = b end
+                        t[guid] = copy
+                        break
+                    end
+                end
+            end
+        end
+    end
+    return guid
+end
+PP.GearCharKey = CharKey   -- for the tests
 
 -- Remember the recipes you know (read when your profession window is open)
 function PP:ScanKnownRecipes()

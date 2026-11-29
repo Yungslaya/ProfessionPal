@@ -3,6 +3,11 @@
     https://www.icy-veins.com/wow-forever/herbalism-leveling-guide
   Gathering ranks: Expert needs level 10, Artisan level 25 (Icy Veins profession overview).
   Starting-area trainers (first 3 of each faction) teach Apprentice only.
+  RE-CHECKED 2026-11-29: guide unchanged since Nov 4; trainers, coords, skill ranges and zones match.
+    Herb skill numbers also match https://www.icy-veins.com/wow-forever/herbalism and
+    https://www.wowhead.com/forever/objects/herbs
+  Stormwind coords are converted to Forever's modern map. Alma Jainrose uses her Wowhead Forever spot
+  (Icy Veins prints 21.8 45.8).
 ]]
 local _, PP = ...
 

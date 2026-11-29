@@ -20,6 +20,7 @@ local KINDS = {
 }
 local skills, cursorIDs, tip = {}, {}, nil
 local frame, probe, previewEnd, unlocked = nil, nil, nil, false
+local previewTurnedOn = false   -- the preview switched reminders on; switch them off again after
 local refreshAt, elapsed, lastKey = 0, 0, nil
 local function now() return GetTime() end
 
@@ -144,6 +145,10 @@ function PP:HarvestScan()
         show({kind="mining", name="Harvest reminder", status="preview"}); return
     end
     previewEnd = nil
+    if previewTurnedOn and not unlocked then
+        previewTurnedOn = false
+        self.db.harvestAlert = false; hide(); return
+    end
     if now() >= refreshAt then refreshSkills() end
     -- Prefer what the user is pointing at, then the game's nearby interaction target.
     for _, unit in ipairs({"mouseover", "softinteract", "target"}) do
@@ -246,9 +251,10 @@ function PP:HarvestCommand(arg)
             or "Gathering icons off. Your old Interact Key settings are back.")
         return
     end
-    if arg == "off" then self.db.harvestAlert = false; previewEnd = nil; hide(); if self.HarvestGuideUpdate then self:HarvestGuideUpdate() end; self:Print("Harvest reminders off.")
-    elseif arg == "on" then self.db.harvestAlert = true; self:Print("Harvest reminders on."); self:HarvestScan()
+    if arg == "off" then self.db.harvestAlert = false; previewEnd = nil; previewTurnedOn = false; hide(); if self.HarvestGuideUpdate then self:HarvestGuideUpdate() end; self:Print("Harvest reminders off.")
+    elseif arg == "on" then self.db.harvestAlert = true; previewTurnedOn = false; self:Print("Harvest reminders on."); self:HarvestScan()
     elseif arg == "test" or arg == "unlock" then
+        if not self.db.harvestAlert then previewTurnedOn = true end
         self.db.harvestAlert = true
         unlocked = arg == "unlock"; frame:EnableMouse(unlocked)
         previewEnd = now() + (unlocked and 3600 or 5); lastKey = nil; self:HarvestScan()

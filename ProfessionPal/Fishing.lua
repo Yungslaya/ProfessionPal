@@ -204,7 +204,8 @@ function F.Read()
             F.lineOut = false
         elseif type(UnitChannelInfo) == "function" then
             local ok, name = pcall(UnitChannelInfo, "player")
-            if ok and name == nil then F.lineOut = false end
+            -- a hidden (secret) answer in a fight must not be compared: it errors
+            if ok and not secret(name) and name == nil then F.lineOut = false end
         end
     end
 end
@@ -297,22 +298,25 @@ local CVAR_GROUPS = {
       { "SoftTargetInteract", "3" }, { "SoftTargetInteractArc", "2" }, { "SoftTargetInteractRange", "30" },
       { "SoftTargetIconGameObject", "1" } },
     { setting = "fishAutoLoot", { "autoLootDefault", "1" } },
+    -- quiet world first: music and background fully off, so the splash is the loudest thing you hear
+    { setting = "fishQuiet", { "Sound_MusicVolume", "0" }, { "Sound_AmbienceVolume", "0" } },
     { setting = "fishSound",
       { "Sound_EnableSFX", "1" }, { "Sound_SFXVolume", "1" },
       { "Sound_MusicVolume", atMost(0.2) }, { "Sound_AmbienceVolume", atMost(0.3) } },
 }
-local function borrowCVar(saved, name, want)
+local function borrowCVar(saved, name, want, by)
     if saved[name] then return end                       -- already ours
     local cur = getCVar(name)
     if cur == nil then return end                        -- this game does not have it
     if type(want) == "function" then want = want(cur) end
     if same(cur, want) then return end                   -- already what we want: nothing to put back
-    saved[name] = { old = cur, ours = want }
+    saved[name] = { old = cur, ours = want, by = by }
     setCVar(name, want)
 end
-local function returnCVar(saved, name)
+local function returnCVar(saved, name, by)
     local s = saved[name]
     if not s then return end
+    if by and s.by and s.by ~= by then return end         -- another fishing setting holds it
     local cur = getCVar(name)
     if cur ~= nil and same(cur, s.ours) then setCVar(name, s.old) end   -- you changed it yourself: leave yours
     saved[name] = nil
@@ -325,7 +329,8 @@ function F.CVars(off)
     for _, group in ipairs(CVAR_GROUPS) do
         local on = not off and F.poleOn and db[group.setting]
         for _, row in ipairs(group) do
-            if on then borrowCVar(saved, row[1], row[2]) else returnCVar(saved, row[1]) end
+            if on then borrowCVar(saved, row[1], row[2], group.setting)
+            else returnCVar(saved, row[1], not off and group.setting or nil) end
         end
     end
 end
@@ -551,10 +556,35 @@ local function isFishLoot()
     return F.poleOn and (F.lineOut or now() - F.lineStop < 2) or false
 end
 
+-- How long a bite took: from the cast to the catch's loot (your reaction is in it too).
+-- WoW never tells add-ons when a fish bites, so the bar learns the usual time from your own catches.
+local BITE_KEEP, BITE_NEED, BAR_SECONDS = 40, 5, 30
+function F.RecordBite(t)
+    local db = PP.db
+    if not db or type(t) ~= "number" or t < 1 or t > LINE_MAX then return end
+    db.fishBites = type(db.fishBites) == "table" and db.fishBites or {}
+    local b = db.fishBites
+    b[#b + 1] = math.floor(t * 10 + 0.5) / 10
+    while #b > BITE_KEEP do table.remove(b, 1) end
+end
+-- The usual bite window in seconds after the cast: from, to (nil until enough catches)
+function F.BiteWindow()
+    local b = PP.db and PP.db.fishBites
+    if type(b) ~= "table" or #b < BITE_NEED then return nil end
+    local s = {}
+    for i, v in ipairs(b) do s[i] = v end
+    table.sort(s)
+    local function at(q) return s[math.max(1, math.min(#s, math.floor(#s * q + 0.5)))] end
+    local from, to = at(0.15) - 1.5, at(0.85)   -- 1.5 s early: the loot opens after you react
+    return math.max(0, from), math.max(from + 1, to)
+end
+F.BITE_NEED, F.BAR_SECONDS = BITE_NEED, BAR_SECONDS
+
 function F.RecordLoot()
     local db = PP.db
     if not db or F.lootSeen or not isFishLoot() then return end
     F.lootSeen = true
+    if F.lineStart > 0 and now() - F.lineStart <= LINE_MAX then F.RecordBite(now() - F.lineStart) end
     local zone = F.ZoneKey()
     local z = db.fishLog[zone]
     if not z then z = { catches = 0, items = {} }; db.fishLog[zone] = z end
@@ -678,8 +708,9 @@ function PP:FishingWeaponsBack()
         local it = gear[slot]
         if type(it) == "table" and (it.link or it.id) then
             did = equip(it.link or it.id, slot) or did
-            if slot ~= MAIN_HAND and slot ~= OFF_HAND then gear[slot] = nil end
         end
+        -- hat and boots: forget them after, also an empty slot ("false"), or the real hat is never saved again
+        if slot ~= MAIN_HAND and slot ~= OFF_HAND then gear[slot] = nil end
     end
     if not did then self:Print("No saved weapons. Put them on by hand.") end
     Sync()
@@ -694,10 +725,18 @@ end
 
 local function bobberFar()
     if not F.lineOut or F.bind ~= "reel" or now() - F.lineStart < 1.5 then return false end
-    if type(UnitExists) ~= "function" then return false end
-    local ok, has = pcall(UnitExists, "softinteract")
-    if not ok or secret(has) then return false end
-    return not has
+    -- The bobber is a game object, like a herb: UnitExists says "no" for objects, so it always looked
+    -- too far. Ask UnitIsGameObject (what the herb and ore reminders use), then UnitExists.
+    local seen = false
+    for _, fn in ipairs({ UnitIsGameObject, UnitExists }) do
+        if type(fn) == "function" then
+            seen = true
+            local ok, has = pcall(fn, "softinteract")
+            if not ok or secret(has) then return false end   -- the game won't say: no hint
+            if has then return false end
+        end
+    end
+    return seen
 end
 
 -- The words on the sign: { big, bigColor, lines = { { text, color }, ... } }
@@ -731,7 +770,7 @@ function F.SignText()
         add(t, C[STATE_COLOR[info.state] or "white"])
     end
     if F.free == 0 then add("BAGS FULL", C.red)
-    elseif bobberFar() then add("Bobber too far? Right-click it", C.orange)
+    elseif bobberFar() then add("Too far for the key. Right-click the bobber.", C.orange)
     else
         local hint = PP:FishingRankHint(F.skill, F.max)
         if hint then add(hint, C.orange)
@@ -782,6 +821,25 @@ local function buildSign()
         fs:SetWidth(SIGN_W - 24)
         s.lines[i] = fs
     end
+    -- bite-timing bar: time since the cast, with the usual bite time in green
+    s.biteText = PP.UIText(s, 18, C.green)
+    s.biteText:SetWidth(SIGN_W - 24)
+    local bar = CreateFrame("Frame", nil, s)
+    bar:SetSize(SIGN_W - 28, 16)
+    s.bar = bar
+    local function tex(layer, r, g, b, a)
+        local t = bar:CreateTexture(nil, layer)
+        t:SetTexture("Interface\\Buttons\\WHITE8X8")
+        t:SetVertexColor(r, g, b, a)
+        return t
+    end
+    bar.edge = tex("BACKGROUND", 0, 0, 0, 1); bar.edge:SetAllPoints(bar)
+    bar.bg = tex("BORDER", 0.12, 0.12, 0.12, 1)
+    bar.bg:SetPoint("TOPLEFT", bar, "TOPLEFT", 1, -1); bar.bg:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", -1, 1)
+    bar.win = tex("ARTWORK", 0.1, 0.85, 0.1, 0.55)
+    bar.fill = tex("OVERLAY", 1, 0.82, 0, 0.35)
+    bar.mark = tex("OVERLAY", 1, 1, 1, 1); bar.mark:SetWidth(3)
+    bar:Hide(); s.biteText:Hide()
     s:Hide()
     PP:FishingApplySign()
     return s
@@ -822,8 +880,61 @@ function F.UpdateSign()
             fs:Hide()
         end
     end
+    y = F.LayoutBiteBar(s, y)
     s:SetHeight(-y + 8)
     s:Show()
+end
+
+-- What the bite bar shows right now: nil (nothing), or { text, color, at, from, to, watch }
+function F.BiteState()
+    local db = PP.db
+    if not (db and db.fishBiteBar ~= false and F.lineOut and F.bind == "reel") then return nil end
+    local at = now() - F.lineStart
+    local from, to = F.BiteWindow()
+    if not from then
+        local n = type(db.fishBites) == "table" and #db.fishBites or 0
+        return { text = ("Learning bite times: %d / %d"):format(n, BITE_NEED), color = C.gray, at = at }
+    end
+    local watch = at >= from and at <= to + 3
+    local text
+    if watch then text = "WATCH FOR THE SPLASH!"
+    elseif at < from then text = ("Bite in about %d s"):format(math.max(1, math.ceil(from - at)))
+    else text = "Late bite. Keep watching." end
+    return { text = text, color = watch and C.green or (at < from and C.white or C.yellow),
+             at = at, from = from, to = to, watch = watch }
+end
+
+function F.LayoutBiteBar(s, y)
+    local st = F.BiteState()
+    if not st then s.bar:Hide(); s.biteText:Hide(); return y end
+    s.biteText:SetText(st.text)
+    s.biteText:SetTextColor(unpack(st.color))
+
+    if s.biteText.SetFont and PP.FONT then s.biteText:SetFont(PP.FONT, st.watch and 22 or 16, "OUTLINE") end
+    s.biteText:ClearAllPoints(); s.biteText:SetPoint("TOPLEFT", s, "TOPLEFT", 14, y); s.biteText:Show()
+    y = y - (st.watch and 26 or 20)
+    local bar = s.bar
+    if st.from then
+        local w = SIGN_W - 30
+        local function px(sec) return math.max(0, math.min(w, sec / BAR_SECONDS * w)) end
+        bar.win:ClearAllPoints()
+        bar.win:SetPoint("TOPLEFT", bar, "TOPLEFT", 1 + px(st.from), -1)
+        bar.win:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", 1 + px(st.from), 1)
+        bar.win:SetWidth(math.max(2, px(st.to) - px(st.from)))
+        -- the green part blinks while it is time to watch
+        local pulse = st.watch and (math.floor(now() * 4) % 2 == 0) and 1 or 0.55
+        bar.win:SetVertexColor(0.1, st.watch and 1 or 0.85, 0.1, pulse)
+        bar.fill:ClearAllPoints()
+        bar.fill:SetPoint("TOPLEFT", bar, "TOPLEFT", 1, -1); bar.fill:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", 1, 1)
+        bar.fill:SetWidth(math.max(1, px(st.at)))
+        bar.mark:ClearAllPoints()
+        bar.mark:SetPoint("TOPLEFT", bar, "TOPLEFT", px(st.at), 0); bar.mark:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", px(st.at), 0)
+        bar:ClearAllPoints(); bar:SetPoint("TOPLEFT", s, "TOPLEFT", 14, y); bar:Show()
+        y = y - 22
+    else
+        bar:Hide()
+    end
+    return y
 end
 
 -- ---------- the Fishing window (/prof fish) ----------

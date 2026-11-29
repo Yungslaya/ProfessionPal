@@ -8,6 +8,10 @@
     or from bought plans ("P"). Left out: raid-material items (Fiery/Lava Core,
     Obsidian, Bloodsoul/Darksoul, Justice/Glory sets).
 
+  CHECKED AGAIN 2026-11-29 (30 rows vs Wowhead Forever item tooltips, wowhead.com/forever/item=<id>):
+    all matched but Solid Iron Maul (its 24 is spell power, not healing only). Fixed.
+    Role set plans: wowhead.com/forever/guide/azeroth-commerce-authority-reputation-professions
+
   NOT A GUIDE PICK: Icy Veins and Wowhead have no "worth crafting" list for Forever
   yet. ProfessionPal ranks these by their stats for your class + role (simple
   stat weights in Gear.lua). Treat picks as "good by the numbers".
@@ -45,7 +49,7 @@ PP.BSGear = {
 {3483,"Silvered Bronze Gauntlets",110,22,4,3,10,2,"T",0,{str=4,sta=4,spi=3,arm=118},{{2841,8},{2842,1},{3478,2}}},
 {3848,"Big Bronze Knife",80,15,2,15,13,2,"T",0,{sta=3,dps=10,spd=1.9},{{2841,6},{2880,4},{3470,2},{818,1},{2319,1}}},
 {3849,"Hardened Iron Shortsword",160,27,2,7,13,2,"P",0,{sta=5,dps=16.67,spd=1.8},{{3575,6},{3466,2},{3486,1},{1705,2},{4234,3}}},
-{3851,"Solid Iron Maul",155,26,2,5,17,2,"P",0,{sta=12,dps=15.57,spd=3.5,heal=24},{{3575,8},{3466,2},{3486,1},{2842,4},{4234,2}}},
+{3851,"Solid Iron Maul",155,26,2,5,17,2,"P",0,{sta=12,dps=15.57,spd=3.5,sp=24},{{3575,8},{3466,2},{3486,1},{2842,4},{4234,2}}},
 {3853,"Moonsteel Broadsword",180,31,2,8,17,2,"P",0,{str=4,dps=24.71,spd=3.5,sp=12},{{3859,8},{3466,2},{3486,2},{1705,3},{4234,3}}},
 {3855,"Massive Iron Axe",185,32,2,1,17,2,"P",0,{str=11,sta=7,dps=25.57,spd=3.5},{{3575,14},{3466,2},{3486,2},{3577,4},{4234,2}}},
 {3835,"Green Iron Bracers",140,28,4,3,9,2,"T",0,{str=4,sta=5,arm=91},{{3575,6},{2605,1}}},

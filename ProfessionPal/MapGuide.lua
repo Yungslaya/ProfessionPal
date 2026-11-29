@@ -223,7 +223,16 @@ local function onOtherMap(target, viewed)
     return x, y
 end
 
+-- A saved spot number can point past the end after the spot data changes ("Spot 57 of 40").
+local function fixAt(target, route)
+    if target.at and (target.at > #route or target.at < 1) then
+        target.at = #route > 0 and math.min(math.max(target.at, 1), #route) or nil
+    end
+end
+PP.FixGuideSpot = fixAt   -- for the tests
+
 local function legend(target)
+    fixAt(target, PP:FarmLoop(target))
     local parts = {}
     for i, name in ipairs(target.groups or {}) do
         local color = COLORS[(i - 1) % #COLORS + 1]
@@ -441,6 +450,7 @@ function PP:RejoinGuide(reverse)
     if not target then return false end
     if self:InCombat() then self:Print("Resume the route after combat.") return false end
     local route = self:FarmLoop(target)
+    fixAt(target, route)
     if #route > 1 and not target.flight then
         local nearest, gap
         for i, point in ipairs(route) do
@@ -494,7 +504,7 @@ function PP:NextGuideSpot()
 end
 
 local function watchArrival()
-    sampleMotion()
+    sampleMotion()   -- also before a route starts: the start picks the loop direction you are moving in
     local target = PP.db and PP.db.guideTarget
     if type(target) ~= "table" or type(target.groups) ~= "table" or #target.groups == 0 then return end
     if target.paused then return end

@@ -3,6 +3,9 @@
     https://www.icy-veins.com/wow-forever/skinning-leveling-guide
   Gathering ranks: Expert level 10, Artisan level 25.
   Leather items shown are the usual Classic leathers (not from the guide).
+  RE-CHECKED 2026-11-29: guide unchanged since Nov 4; trainers, coords, skill ranges and zones match.
+  Zephras Isle has no tip yet. The guide's route: Juvenile Vuldren and Scrawny Ursera south of Thendal
+  Village, then Galestriders and Prideclaws west of Shen'dar Village.
 ]]
 local _, PP = ...
 
