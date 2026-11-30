@@ -82,6 +82,7 @@ Four free addons with one shared look. Use one, or all four.
 
 ## What's new
 
+- **1.9.0:** More map dots (Felwood, Barrens, Blasted Lands, Mount Hyjal), Cooking and Fishing book pins, Rugged Armor Kit for Leatherworking, and plans that show the reputation they need.
 - **1.8.0:** Rest button at campfires and sleeping bags, a bite-timing bar and quiet sound for fishing, and fixed Stormwind trainer pins, boats and zones for Forever. Fully restart WoW after updating.
 - **1.7.0:** New fishing helper: Space casts, Space reels in, and it puts your best lure on. `/prof fish` shows your skill, the zone's skill and your catches. Fully restart WoW after updating.
 - **1.6.0:** New look for every window and the tracker, button text that fits, and a What's new window after updates. Fully restart WoW after updating.

@@ -41,14 +41,17 @@ PP.FARMABLE = {
     hide(4304, "Thick Leather", 35, 205), hide(8170, "Rugged Leather", 45, 255),
 }
 
+-- Zones where Wowhead Forever (monster levels, wowhead.com/forever/zones) and the Warcraft Wiki
+-- (in-game LFG ranges) differ by 3+ from the old Classic numbers use where both agree:
+-- the higher low end and the lower high end (2026-11-30, travel review notes).
 PP.ZONE_LEVEL = {
-    [1411] = { 1, 10 }, [1412] = { 1, 10 }, [1413] = { 10, 25 }, [1416] = { 30, 40 }, [1417] = { 30, 40 },
-    [1418] = { 35, 45 }, [1419] = { 45, 55 }, [1420] = { 1, 10 }, [1421] = { 10, 20 }, [1422] = { 51, 58 },
-    [1423] = { 53, 60 }, [1424] = { 20, 30 }, [1425] = { 41, 56 }, [1426] = { 1, 10 }, [1427] = { 43, 50 },
+    [1411] = { 1, 10 }, [1412] = { 1, 10 }, [1413] = { 10, 30 }, [1416] = { 28, 39 }, [1417] = { 30, 40 },
+    [1418] = { 35, 45 }, [1419] = { 46, 60 }, [1420] = { 1, 10 }, [1421] = { 10, 20 }, [1422] = { 48, 57 },
+    [1423] = { 53, 60 }, [1424] = { 20, 30 }, [1425] = { 41, 56 }, [1426] = { 1, 10 }, [1427] = { 43, 56 },
     [1428] = { 50, 58 }, [1429] = { 1, 10 }, [1431] = { 18, 30 }, [1432] = { 10, 20 }, [1433] = { 15, 25 },
-    [1434] = { 30, 45 }, [1435] = { 35, 45 }, [1436] = { 10, 20 }, [1437] = { 20, 30 }, [1438] = { 1, 10 },
-    [1439] = { 10, 20 }, [1440] = { 18, 30 }, [1441] = { 25, 35 }, [1442] = { 15, 27 }, [1443] = { 30, 40 },
-    [1444] = { 40, 50 }, [1445] = { 35, 45 }, [1446] = { 40, 50 }, [1447] = { 45, 55 }, [1448] = { 48, 55 },
+    [1434] = { 30, 50 }, [1435] = { 35, 45 }, [1436] = { 10, 20 }, [1437] = { 20, 30 }, [1438] = { 1, 10 },
+    [1439] = { 10, 20 }, [1440] = { 18, 30 }, [1441] = { 23, 35 }, [1442] = { 15, 27 }, [1443] = { 30, 40 },
+    [1444] = { 41, 54 }, [1445] = { 36, 50 }, [1446] = { 40, 50 }, [1447] = { 43, 55 }, [1448] = { 48, 55 },
     [1449] = { 48, 55 }, [1451] = { 55, 60 }, [1452] = { 55, 60 },
     [2521] = { 1, 12 }, [2548] = { 36, 44 },   -- Zephras Isle, Riverglades: Wowhead Forever zone pages (read 2026-11-29)
     [2652] = { 35, 45 }, [2482] = { 55, 60 },  -- Shen'dralas, Mount Hyjal: Warcraft Wiki only, not on Wowhead yet
@@ -62,7 +65,7 @@ PP.ZONE_LEVEL = {
     "Best Herbalism Farming Routes 1-150 / 150-300" -- each lists Best Zones by density and route.
     Icy Veins "WoW Forever Mining / Herbalism Leveling Guide" (updated 2026-11-03) -- Forever routes.
   Rule: zones both guides name come first, then Wowhead's Best Zones in its order. Only zones that
-  have spawn spots in Data_Nodes.lua are used (Felwood has none there yet, so it can't be picked).
+  have spawn spots in Data_Nodes.lua are used (Felwood has them since 2026-11-30).
   Read 2026-11-15. Mobalytics had no ore or herb zone guide.
 ]]
 PP.BEST_ZONES = {
@@ -98,6 +101,7 @@ PP.BEST_ZONES = {
     ["Sungrass"] = { 1425, 1447 },            -- The Hinterlands, Azshara
     ["Blindweed"] = { 1435 },                 -- Swamp of Sorrows
     ["Ghost Mushroom"] = { 1425 },            -- The Hinterlands
+    ["Gromsblood"] = { 1448, 1419, 1443 },    -- Felwood, Blasted Lands, Desolace (Icy Veins herbalism main zones)
     ["Golden Sansam"] = { 1449, 1447 },       -- Un'Goro Crater, Azshara
     ["Dreamfoil"] = { 1449, 1447 },           -- Un'Goro Crater, Azshara
     ["Mountain Silversage"] = { 1452, 1449 }, -- Winterspring, Un'Goro Crater

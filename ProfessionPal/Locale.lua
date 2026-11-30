@@ -64,6 +64,9 @@ local function translate(text)
     -- the same line with spaces or a colon around it: "LEARN:  ", "Guide: "
     local lead, core, tail = text:match("^(%s*)(.-)([%s:]*)$")
     if core ~= "" and core ~= text and lines[core] then return lead .. lines[core] .. tail end
+    -- "Guide size:  100%", "Fishing key:  SPACE": a known label, then a value
+    local label, value = text:match("^(.-):  (.+)$")
+    if label and lines[label] then return lines[label] .. ":  " .. (lines[value] or value) end
     local zone = zoneLine(text)
     if zone then return zone end
     for i = 1, #patterns do

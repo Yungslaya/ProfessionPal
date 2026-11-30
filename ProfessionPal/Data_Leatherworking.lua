@@ -4,7 +4,7 @@
       https://www.icy-veins.com/wow-forever/leatherworking-leveling-guide
     Wowhead Forever Leatherworking Leveling Guide -> 225-300 ("Tried & Tested in Forever", version 5,
       updated 2026-11-23: its 225-230 step is now Rugged Armor Kit, 5 crafts, 25 Rugged Leather.
-      Our 225-230 step is still the older Cured Rugged Hide one; the rest matches.)
+      Rugged Armor Kit = spell 19058, learn at 225, colors 225/225/235/245 (wowhead.com/forever/spell=19058, read 2026-11-30).)
       https://www.wowhead.com/forever/profession-leveling-guides/leatherworking
 ]]
 local _, PP = ...
@@ -104,8 +104,8 @@ PP:AddProfession{
         { from = 210, to = 225, text = "Nightscape Pants", crafts = 15, total = true,
           mats = { { 4304, 210, "Thick Leather" }, { 4291, 60, "Silken Thread" } } },
         -- Wowhead 225-300
-        { from = 225, to = 230, text = "Cured Rugged Hide", crafts = 6, total = true, src = "wowhead",
-          mats = { { 8171, 6, "Rugged Hide" }, { 15409, 6, "Refined Deeprock Salt" } } },
+        { from = 225, to = 230, text = "Rugged Armor Kit", crafts = 5, total = true, src = "wowhead",
+          mats = { { 8170, 25, "Rugged Leather" } } },
         { from = 230, to = 240, text = "Nightscape Pants", crafts = 20, total = true, src = "wowhead",
           mats = { { 4304, 280, "Thick Leather" }, { 4291, 80, "Silken Thread" } } },
         { from = 240, to = 255, text = "Wicked Leather Gauntlets", crafts = 15, total = true, src = "wowhead",
@@ -117,7 +117,7 @@ PP:AddProfession{
         { from = 260, to = 270, text = "Wicked Leather Gauntlets", crafts = 20, total = true, src = "wowhead",
           mats = { { 8170, 160, "Rugged Leather" }, { 2325, 20, "Black Dye" }, { 14341, 20, "Rune Thread" } } },
         { from = 270, to = 300, text = "Heavy Scorpid Helm", crafts = 33, total = true, src = "wowhead",
-          tip = "Buy the pattern (Zannok Hidepiercer).",
+          tip = "Buy the pattern (Zannok Hidepiercer). Make 33 Cured Rugged Hides first (trainer recipe).",
           mats = { { 8170, 264, "Rugged Leather" }, { 15408, 396, "Heavy Scorpid Scale" }, { 15407, 33, "Cured Rugged Hide" }, { 14341, 33, "Rune Thread" } } },
     },
 }

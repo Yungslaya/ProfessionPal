@@ -2,6 +2,18 @@
 
 Every released version, newest first.
 
+## 1.9.0 (2026-11-30)
+
+- **More map dots.** Felwood herbs and ore, Barrens herbs, Blasted Lands veins, Poor Copper Veins in the starting zones, and Heavy Thorium, Demonsage and Marefoil on Mount Hyjal now show on the map.
+- **Book and quest pins.** At skill 125 and 225, Cooking and Fishing now pin the Expert book seller and the Artisan quest giver.
+- **Leatherworking 225-230 is Rugged Armor Kit.** Cheaper, and only needs Rugged Leather. The helm step also tells you to make the Cured Rugged Hides first.
+- **Fewer surprises in crafting.** Tailoring tells you to learn Bolt of Runecloth at 225. Engineering tells you which bomb parts to make first.
+- **Plans show the reputation they need.** Gear lists and tooltips now say Friendly or Honored next to the Favor cost.
+- **Find window fixed.** It has the normal frame, and the Map button goes to the spot you saw, even if you moved.
+- **Zone levels and Felwood farming.** Zone levels match Forever, and the Farm Planner can send you to Felwood for Gromsblood.
+- **More translated text.** Settings and the Find window now show in German, French, Spanish, Russian and Chinese.
+- **Lighter on your game.** Fishing no longer runs its checks when you are not holding a pole.
+
 ## 1.8.0 (2026-11-29)
 
 - **Rest button at campfires.** Sit at a campfire and a big button counts down the minute. It turns green when your camp buffs are in; click it to stand up.

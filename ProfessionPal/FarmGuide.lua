@@ -77,9 +77,11 @@ function PP:FarmOptions(id)
     end)
     return candidates,source and source.text
 end
-function PP:SelectFarm(id,index)
+-- chosen: the area the Find window showed (the list re-sorts by distance, so a row number can point elsewhere later)
+function PP:SelectFarm(id,index,chosen)
     if call(InCombatLockdown)==true then self:Print("Choose a farming spot after combat.");return end
-    local options=self:FarmOptions(id); local a=options[index or 1]
+    local a=chosen
+    if not a then local options=self:FarmOptions(id); a=options[index or 1] end
     if not a then return end
     local name=self:MatName(id)
     self.farmTrip={item=id,m=a.m,x=a.x,y=a.y,n=name,p=a.p,expires=GetTime()+1800}
@@ -93,35 +95,30 @@ end
 local window
 function PP:OpenFarm(id)
     if not window then
-        local w=CreateFrame("Frame","ProfessionPalFarmGuide",UIParent);window=w;self.farmWindow=w
-        w:SetSize(500,470); w:SetPoint("CENTER");w:SetFrameStrata("DIALOG")
-        w:SetMovable(true);w:EnableMouse(true);w:RegisterForDrag("LeftButton");w:SetClampedToScreen(true)
-        w:SetScript("OnDragStart",function(f) f:StartMoving() end)
-        w:SetScript("OnDragStop",function(f) f:StopMovingOrSizing() end)
-        if self.StyleWindow then self:StyleWindow(w) else
-            local bg=w:CreateTexture(nil,"BACKGROUND");bg:SetAllPoints();bg:SetColorTexture(PP.THEME.bg[1],PP.THEME.bg[2],PP.THEME.bg[3],1)
+        -- the same window builder, frame art and text (translated) as every other ProfessionPal window
+        local w=PP.UIWindow("ProfessionPalFarmGuide",500,"Find");window=w;self.farmWindow=w
+        w:SetHeight(470); w:SetPoint("CENTER");w:SetFrameStrata("DIALOG")
+        local C=PP.C
+        local function label(size,x,y,width,color)
+            local t=PP.UIText(w,size,color or C.white)
+            t:SetPoint("TOPLEFT",x,y);t:SetWidth(width);return t
         end
-        local function label(size,x,y,width)
-            local t=w:CreateFontString(nil,"OVERLAY"); t:SetFont(PP.FONT,size,"")
-            t:SetPoint("TOPLEFT",x,y);t:SetWidth(width);t:SetJustifyH("LEFT");return t
-        end
-        w.title=label(18,18,-18,415);w.note=label(14,18,-51,460)
-        local close=PP.UIButton(w,"X",28,26,function() w:Hide() end);close:SetPoint("TOPRIGHT",-10,-10)
+        w.note=label(14,18,-51,460,C.gray)
         w.rows={}
         for i=1,4 do
             local row={};w.rows[i]=row
             row.text=label(14,18,-100-(i-1)*65,350)
-            row.button=PP.UIButton(w,"Map",72,28,function() PP:SelectFarm(w.item,i) end)
+            row.button=PP.UIButton(w,"Map",72,28,function() PP:SelectFarm(w.item,i,w.options and w.options[i]) end)
             row.button:SetPoint("TOPRIGHT",-18,-100-(i-1)*65)
         end
         w.fly=CreateFrame("CheckButton",nil,w,"UICheckButtonTemplate");w.fly:SetPoint("BOTTOMLEFT",14,44)
         local caption=label(14,48,-382,430);caption:SetText("Auto-fly toward my selected farming spot")
         w.fly:SetScript("OnClick",function(f) PP.db.farmAutoFly=f:GetChecked() and true or false end)
-        local help=label(12,18,-424,460);help:SetText("Uses a known, reachable flight when you open a flight master. Fares apply.")
-        table.insert(UISpecialFrames,"ProfessionPalFarmGuide")
+        local help=label(12,18,-424,460,C.gray);help:SetText("Uses a known, reachable flight when you open a flight master. Fares apply.")
     end
     window.item=id;window.title:SetText("Find "..self:MatName(id));window.fly:SetChecked(self.db.farmAutoFly==true)
     local options,note=self:FarmOptions(id)
+    window.options=options
     window.note:SetText(note or (#options>0 and "Recommended areas for your location and level. Approximate pins."
         or self:MatWhere(id).." No mapped farming spot saved yet."))
     for i,row in ipairs(window.rows) do

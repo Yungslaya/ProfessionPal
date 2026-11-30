@@ -1136,6 +1136,16 @@ local function hookWorld()
     pcall(WorldFrame.HookScript, WorldFrame, "OnMouseDown", worldMouseDown)
 end
 
+-- Nothing fishing-related is going on: no pole, no line, no borrowed key or settings, no sign or window.
+-- Busy events (moving, bags, inventory, small zone changes) skip the full read then.
+local function idle()
+    local id = num(safe(GetInventoryItemID, "player", MAIN_HAND))
+    return not F.poleOn and not F.lineOut and F.bind == "off" and id == F.mainID
+        and not next(PP.db.fishCVars or {})
+        and not (F.sign and F.sign:IsShown()) and not (PP.fishWin and PP.fishWin:IsShown())
+end
+F.Idle = idle
+
 ev:SetScript("OnEvent", function(_, event, a1, _, a3)
     if not PP.db then return end
     if event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
@@ -1171,12 +1181,14 @@ ev:SetScript("OnEvent", function(_, event, a1, _, a3)
         F.lootSeen = false
     elseif event == "PLAYER_STARTED_MOVING" then
         F.movingEvt, F.movingAt = true, now()
-        Sync()
+        if not idle() then Sync() end
     elseif event == "PLAYER_STOPPED_MOVING" then
         F.movingEvt = false
-        Sync()
+        if not idle() then Sync() end
     elseif event == "UNIT_INVENTORY_CHANGED" then
-        if a1 == "player" then Sync() end
+        if a1 == "player" and not idle() then Sync() end
+    elseif event == "BAG_UPDATE_DELAYED" or event == "ZONE_CHANGED" then
+        if not idle() then Sync() end
     else
         Sync()
     end

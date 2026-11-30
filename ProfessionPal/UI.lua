@@ -1140,7 +1140,8 @@ function PP:RefreshGearShop()
                 local camp = self:FavorCamp()
                 r.count:SetText(it.plan.cost .. " Favor")
                 SetColor(r.count, have >= it.plan.cost and C.green or C.red)
-                r.where:SetText((camp and camp.p or "Trade camp") .. " | Favor: " .. have .. "/" .. it.plan.cost)
+                r.where:SetText((camp and camp.p or "Trade camp") .. " | Favor: " .. have .. "/" .. it.plan.cost
+                    .. (it.plan.rep and (" | " .. it.plan.rep) or ""))
             else
                 r.count:SetText("")
                 r.where:SetText("Vendor or drop recipe. Check Wowhead for the source.")

@@ -5,7 +5,7 @@
     Wowhead Forever Engineering Leveling Guide -> 225-300 (Wowhead now calls it "Tried & Tested in Forever")
       https://www.wowhead.com/forever/profession-leveling-guides/engineering
     Blacksmith Hammer as a tool: both guides say to buy one and keep it in your bags.
-  NOT VERIFIED: Mount Hyjal map ID 2482, Zephras Isle 2521.
+  Mount Hyjal 2482 and Zephras Isle 2521: Wowhead Forever object pages use these uiMap IDs (read 2026-11-30).
 ]]
 local _, PP = ...
 
@@ -108,6 +108,7 @@ PP:AddProfession{
         { from = 225, to = 238, text = "Mithril Casing", crafts = 19, total = true, src = "wowhead", makes = 10561,
           mats = { { 3860, 57, "Mithril Bar" } } },
         { from = 238, to = 250, text = "Hi-Explosive Bomb", crafts = 15, total = true, src = "wowhead",
+          tip = "Needs 30 casings, 15 triggers, 30 powder. Make the missing ones first.",
           mats = { { 10561, 30, "Mithril Casing" }, { 10560, 15, "Unstable Trigger" }, { 10505, 30, "Solid Blasting Powder" } } },
         { from = 250, to = 260, text = "Dense Blasting Powder", crafts = 27, total = true, src = "wowhead",
           mats = { { 12365, 54, "Dense Stone" } } },

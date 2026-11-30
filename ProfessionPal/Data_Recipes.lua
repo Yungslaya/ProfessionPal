@@ -78,13 +78,13 @@ PP.Recipes = {
         ["Heavy Armor Kit"] = { 3780, 125, "trainer" }, ["Barbaric Shoulders"] = { 7151, 150, "trainer" },
         ["Guardian Gloves"] = { 7156, 165, "trainer" }, ["Thick Armor Kit"] = { 10487, 175, "trainer" },
         ["Nightscape Headband"] = { 10507, 180, "trainer" }, ["Nightscape Pants"] = { 10548, 205, "trainer" },
-        ["Cured Rugged Hide"] = { 19047, 225, "trainer" }, ["Wicked Leather Gauntlets"] = { 19049, 235, "vendor" },
+        ["Cured Rugged Hide"] = { 19047, 225, "trainer" }, ["Rugged Armor Kit"] = { 19058, 225, "trainer" }, ["Wicked Leather Gauntlets"] = { 19049, 235, "vendor" },
         ["Heavy Scorpid Bracers"] = { 19048, 255, "vendor" }, ["Heavy Scorpid Helm"] = { 19088, 270, "vendor" },
     },
     tailoring = {
         ["Linen Belt"] = { 8776, 15, "trainer" }, ["Bolt of Linen Cloth"] = { 2963, 25, "start" },
         ["Bolt of Woolen Cloth"] = { 2964, 55, "trainer" }, ["Woolen Cape"] = { 2402, 55, "trainer" },
-        ["Bolt of Silk Cloth"] = { 3839, 100, "trainer" }, ["Azure Silk Hood"] = { 8760, 120, "trainer" },
+        ["Bolt of Silk Cloth"] = { 3839, 100, "trainer" }, ["Bolt of Runecloth"] = { 18401, 205, "trainer" }, ["Azure Silk Hood"] = { 8760, 120, "trainer" },
         ["Formal White Shirt"] = { 3871, 135, "trainer" }, ["Bolt of Mageweave"] = { 3865, 140, "trainer" },
         ["Crimson Silk Vest"] = { 8791, 150, "trainer" }, ["Crimson Silk Pantaloons"] = { 8799, 160, "trainer" },
         ["Black Mageweave Gloves"] = { 12053, 180, "trainer" }, ["Mageweave Bag"] = { 12065, 190, "trainer" },
@@ -139,6 +139,24 @@ PP.ScarceNames = {
     [249427] = "Pristine Leather", [249410] = "Sulfuric Acid", [249432] = "Sandpaper", [251290] = "Legionite Bar",
     [249726] = "Azerothium Bar", [251291] = "Heavy Thorium Bar", [248820] = "Torbernite", [248822] = "Death Lotus",
 }
+
+--[[ Reputation the plans need (with the camp's faction).
+  Seen on 14 Wowhead Forever recipe items (2026-11-29: items 251418, 251423, 251449, 254108, 249537, 252842, 280327 ...):
+  each profession's cheapest tier needs nothing, the second tier Friendly, the rest Honored
+  (Blacksmithing 30/60/90/120, Engineering 180 = Friendly, Enchanting 180 = Honored).
+  NOT READ, follows the same rule: Enchanting/Alchemy 120 (Friendly), Engineering 270/360 and 240 tiers (Honored).
+  A row can set rep = "..." to override. CHECK IN GAME.
+]]
+PP.FAVOR_REP = { [2] = "Friendly", [3] = "Honored" }
+-- cost -> tier (1 = cheapest; 3 and up all count as 3)
+function PP.FavorTiers(rows)
+    local costs, seen = {}, {}
+    for _, r in ipairs(rows) do if not seen[r[2]] then seen[r[2]] = true; costs[#costs + 1] = r[2] end end
+    table.sort(costs)
+    local tier = {}
+    for i, c in ipairs(costs) do tier[c] = math.min(i, 3) end
+    return tier
+end
 
 PP.FavorPlans = {
 blacksmithing = {

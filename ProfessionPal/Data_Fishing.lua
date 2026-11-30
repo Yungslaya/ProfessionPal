@@ -8,6 +8,16 @@
 ]]
 local _, PP = ...
 
+-- Expert = a book, Artisan = a quest. Both guides agree (Icy Veins + Wowhead Forever, read 2026-11-29).
+local function BookAndQuest(byRank)
+    local T = PP.TrainerRanks(byRank)
+    T[3] = { Alliance = {}, Horde = {},
+             Neutral = PP.TrainerList({ { "Old Man Heming (book)", "Booty Bay, Stranglethorn Vale", 1434, 27.4, 77.0 } }) }
+    T[4] = { Alliance = {}, Horde = {},
+             Neutral = PP.TrainerList({ { "Nat Pagle (quest)", "Tidefury Cove, Dustwallow Marsh", 1445, 58.6, 60.0 } }) }
+    return T
+end
+
 local TRAINERS = {
     A = {
         { "Arnold Leland", "Canal by the Trade District, Stormwind City", 1453, 55.0, 69.6 },
@@ -55,7 +65,7 @@ PP:AddProfession{
         { name = "Expert", cap = 225, skill = 125, level = 20, note = "Buy the book Expert Fishing - The Bass and You (Old Man Heming, Booty Bay)." },
         { name = "Artisan", cap = 300, skill = 225, level = 35, note = "Do Nat Pagle's quest on his island in Dustwallow Marsh." },
     },
-    trainers = PP.TrainerRanks({ [1] = TRAINERS, [2] = TRAINERS }),
+    trainers = BookAndQuest({ [1] = TRAINERS, [2] = TRAINERS }),
     steps = {
         { from = 1, to = 75, text = "Fish", tip = "Pick water close to your trainer. Buy a pole from the fishing vendor.",
           nodes = { { "Raw Brilliant Smallfish", 0, 6291 } },

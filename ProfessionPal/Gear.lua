@@ -104,8 +104,10 @@ function PP:FavorPlan(profKey, name)
         for pk, rows in pairs(PP.FavorPlans or {}) do
             local t = {}
             planIdx[pk] = t
+            local tiers = PP.FavorTiers(rows)
             for _, r in ipairs(rows) do
-                for i = 3, #r do t[norm(r[i])] = { skill = r[1], cost = r[2], name = r[i] } end
+                local rep = r.rep or PP.FAVOR_REP[tiers[r[2]]]
+                for i = 3, #r do t[norm(r[i])] = { skill = r[1], cost = r[2], name = r[i], rep = rep } end
             end
         end
     end
@@ -384,10 +386,10 @@ function PP:GearAccess(it)
             local have = self:FavorHave()
             if have >= it.plan.cost then
                 state = "buy"
-                why[#why + 1] = "buy plans: " .. it.plan.cost .. " Favor"
+                why[#why + 1] = "buy plans: " .. it.plan.cost .. " Favor" .. (it.plan.rep and (", " .. it.plan.rep) or "")
             else
                 state = "need"
-                why[#why + 1] = "needs plans: " .. it.plan.cost .. " Favor (you have " .. have .. ")"
+                why[#why + 1] = "needs plans: " .. it.plan.cost .. " Favor (you have " .. have .. ")" .. (it.plan.rep and (", " .. it.plan.rep) or "")
             end
         else
             state = "need"
@@ -621,6 +623,7 @@ function PP:GearTooltip(owner, it)
         GameTooltip:AddLine(" ")
         GameTooltip:AddDoubleLine("Plans: " .. it.plan.cost .. " Merchant's Favor", "you have " .. have,
             1, 0.82, 0, ok and 0.2 or 1, ok and 1 or 0.25, ok and 0.2 or 0.25)
+        if it.plan.rep then GameTooltip:AddLine("Needs " .. it.plan.rep .. " with the trade camp.", 1, 0.82, 0) end
         local camp = self:FavorCamp()
         if camp then
             GameTooltip:AddLine("Buy at: " .. camp.n .. ", " .. camp.p .. "  " .. string.format("%.1f, %.1f", camp.x, camp.y), 1, 1, 1, true)

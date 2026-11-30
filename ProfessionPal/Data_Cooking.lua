@@ -6,9 +6,19 @@
   Stephen Ryback: both guides give 78.2 53.0, already on Forever's (modern) Stormwind map.
   It had been converted a second time to 80.4 65.4. NOT SEEN IN GAME.
   Expert = Expert Cookbook (vendor). Artisan = quest "Clamlette Surprise", level 35.
-  NOT VERIFIED: Mount Hyjal map ID 2482 (new zone).
+  Mount Hyjal map ID 2482: Wowhead Forever object pages place Hyjal spawns on uiMap 2482 (read 2026-11-30).
 ]]
 local _, PP = ...
+
+-- Expert = a book from a vendor, Artisan = a quest. Both guides agree (Icy Veins + Wowhead Forever, read 2026-11-29).
+local function BookAndQuest(byRank)
+    local T = PP.TrainerRanks(byRank)
+    T[3] = { Alliance = PP.TrainerList({ { "Shandrina (book)", "Silverwind Refuge, Ashenvale", 1440, 49.6, 67.0 } }),
+             Horde = PP.TrainerList({ { "Wulan (book)", "Shadowprey Village, Desolace", 1443, 26.2, 69.8 } }), Neutral = {} }
+    T[4] = { Alliance = {}, Horde = {},
+             Neutral = PP.TrainerList({ { "Dirge Quikcleave (quest)", "Gadgetzan inn, Tanaris", 1446, 52.6, 28.0 } }) }
+    return T
+end
 
 local COOKS = {
     A = {
@@ -49,9 +59,9 @@ PP:AddProfession{
         { name = "Apprentice", cap = 75, skill = 0, level = 0 },
         { name = "Journeyman", cap = 150, skill = 50, level = 0 },
         { name = "Expert", cap = 225, skill = 125, level = 0, note = "Buy and read the Expert Cookbook." },
-        { name = "Artisan", cap = 300, skill = 225, level = 35, note = "Do the quest Clamlette Surprise." },
+        { name = "Artisan", cap = 300, skill = 225, level = 35, note = "Do the quest Clamlette Surprise. Bring 12 Giant Egg, 10 Zesty Clam Meat, 20 Alterac Swiss." },
     },
-    trainers = PP.TrainerRanks({ [1] = COOKS, [2] = COOKS }),
+    trainers = BookAndQuest({ [1] = COOKS, [2] = COOKS }),
     steps = {
         { from = 1, to = 50, text = "Roasted Boar Meat", crafts = 52, total = true,
           mats = { { 769, 52, "Chunk of Boar Meat" } } },

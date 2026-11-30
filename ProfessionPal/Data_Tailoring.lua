@@ -99,6 +99,7 @@ PP:AddProfession{
           mats = { { 4339, 104, "Bolt of Mageweave" }, { 4291, 52, "Silken Thread" } } },
         -- Wowhead 225-300
         { from = 225, to = 234, text = "Runecloth Belt", crafts = 9, total = true, src = "wowhead",
+          tip = "Learn Bolt of Runecloth (trainer). 5 Runecloth each. All steps to 300 use about 440 bolts.",
           mats = { { 14048, 27, "Bolt of Runecloth" }, { 14341, 9, "Rune Thread" } } },
         { from = 234, to = 250, text = "Runecloth Cloak", crafts = 18, total = true, src = "wowhead",
           tip = "Buy Pattern: Runecloth Cloak (Darnall).",
