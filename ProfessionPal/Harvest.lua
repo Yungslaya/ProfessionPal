@@ -409,6 +409,7 @@ do -- Remember discovered herb/ore spots. Historical spots are never presented a
         local need = {}
         for _, item in ipairs(PP.FARMABLE or {}) do
             if item.node then need[item.node] = item end
+            for _, extra in ipairs((PP.MORE_NODES or {})[item.name] or {}) do need[extra] = item end
         end
         for name in pairs(PP.NODES or {}) do
             local item, points = need[name], PP.NodePoints and PP:NodePoints(name, map)
@@ -422,6 +423,7 @@ do -- Remember discovered herb/ore spots. Historical spots are never presented a
         guideSpots[map] = spots
         return spots
     end
+    PP.HarvestGuideSpots = guideList   -- read-only, for tests
     -- Calls fn for every spot in a zone: the ones you found, then the guide's.
     local function eachSpot(map, fn)
         for _, n in ipairs(list(map)) do fn(n) end

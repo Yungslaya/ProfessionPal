@@ -18,6 +18,9 @@ end
 local function itemFor(nodeName)
     for _, it in ipairs(PP.FARMABLE or {}) do
         if it.node == nodeName or it.name == nodeName then return it end
+        for _, extra in ipairs((PP.MORE_NODES or {})[it.name] or {}) do
+            if extra == nodeName then return it end
+        end
     end
 end
 

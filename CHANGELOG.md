@@ -2,6 +2,13 @@
 
 Every released version, newest first.
 
+## 1.9.1 (2026-11-30)
+
+- **Mount Hyjal in the Farm Planner.** Heavy Thorium Ore, Demonsage and Marefoil now show up, with Mount Hyjal as the place to farm them.
+- **Poor Copper Veins count.** They give Copper Ore, so the Farm Planner, map spots and bag counter now include them.
+
+Type `/reload` after updating.
+
 ## 1.9.0 (2026-11-30)
 
 - **More map dots.** Felwood herbs and ore, Barrens herbs, Blasted Lands veins, Poor Copper Veins in the starting zones, and Heavy Thorium, Demonsage and Marefoil on Mount Hyjal now show on the map.
@@ -13,6 +20,8 @@ Every released version, newest first.
 - **Zone levels and Felwood farming.** Zone levels match Forever, and the Farm Planner can send you to Felwood for Gromsblood.
 - **More translated text.** Settings and the Find window now show in German, French, Spanish, Russian and Chinese.
 - **Lighter on your game.** Fishing no longer runs its checks when you are not holding a pole.
+
+Type `/reload` after updating.
 
 ## 1.8.0 (2026-11-29)
 

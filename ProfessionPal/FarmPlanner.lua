@@ -12,8 +12,6 @@
 local _, PP = ...
 local C = PP.C
 
--- extra node kinds that drop the same thing
-local MORE_NODES = { ["Thorium Ore"] = { "Rich Thorium Vein" } }
 local VERB = { mining = "Mine", herbalism = "Pick", skinning = "Skin" }
 local PROFS = { "mining", "herbalism", "skinning" }
 local PROF_NAME = { mining = "Mining", herbalism = "Herbalism", skinning = "Skinning" }
@@ -62,7 +60,7 @@ function PP:FarmPlannerItems()
         if (f.prof == "mining" or f.prof == "herbalism" or f.prof == "skinning") and f.node then
             local item = { id = f.id, name = f.name, prof = f.prof, skill = f.skill or 1, nodes = {}, zones = {} }
             local names = { f.node }
-            for _, extra in ipairs(MORE_NODES[f.name] or {}) do names[#names + 1] = extra end
+            for _, extra in ipairs((self.MORE_NODES or {})[f.name] or {}) do names[#names + 1] = extra end
             for _, node in ipairs(names) do
                 local byZone = self.NODES and self.NODES[node]
                 if byZone then

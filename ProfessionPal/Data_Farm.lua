@@ -25,6 +25,8 @@ PP.FARMABLE = {
     ore(2776, "Gold Ore", "Gold Vein", 155), ore(3858, "Mithril Ore", "Mithril Deposit", 175),
     ore(7911, "Truesilver Ore", "Truesilver Deposit", 230), ore(10620, "Thorium Ore", "Small Thorium Vein", 245),
     ore(11370, "Dark Iron Ore", "Dark Iron Deposit", 230),
+    -- Mount Hyjal (Forever): wowhead.com/forever/object=566779, item=248815 (read 2026-11-30)
+    ore(248815, "Heavy Thorium Ore", "Heavy Thorium Vein", 300),
 
     herb(2447, "Peacebloom", 1), herb(765, "Silverleaf", 1), herb(2449, "Earthroot", 15),
     herb(785, "Mageroyal", 50), herb(2450, "Briarthorn", 70), herb(3820, "Stranglekelp", 85),
@@ -36,10 +38,16 @@ PP.FARMABLE = {
     herb(8846, "Gromsblood", 250), herb(13464, "Golden Sansam", 260), herb(13463, "Dreamfoil", 270),
     herb(13465, "Mountain Silversage", 280), herb(13466, "Plaguebloom", 285), herb(13467, "Icecap", 290),
     herb(13468, "Black Lotus", 300),
+    -- Mount Hyjal (Forever): wowhead.com/forever/object=566786 + 566788, items 248821 + 248823 (read 2026-11-30)
+    herb(248821, "Demonsage", 300), herb(248823, "Marefoil", 300),
 
     hide(2318, "Light Leather", 1, 10), hide(2319, "Medium Leather", 15, 105), hide(4234, "Heavy Leather", 25, 155),
     hide(4304, "Thick Leather", 35, 205), hide(8170, "Rugged Leather", 45, 255),
 }
+
+-- Other node kinds that drop the same item (Farm Planner, harvest guide spots, gather counter).
+-- Poor Copper Vein gives Copper Ore: wowhead.com/forever/object=562111 (read 2026-11-30).
+PP.MORE_NODES = { ["Thorium Ore"] = { "Rich Thorium Vein" }, ["Copper Ore"] = { "Poor Copper Vein" } }
 
 -- Zones where Wowhead Forever (monster levels, wowhead.com/forever/zones) and the Warcraft Wiki
 -- (in-game LFG ranges) differ by 3+ from the old Classic numbers use where both agree:
@@ -79,6 +87,7 @@ PP.BEST_ZONES = {
     ["Truesilver Ore"] = { 1425, 1446 },      -- The Hinterlands, Tanaris (rare Mithril)
     ["Thorium Ore"] = { 1449, 1452 },         -- Un'Goro Crater, Winterspring (Rich veins)
     ["Dark Iron Ore"] = { 1428, 1427 },       -- Burning Steppes, Searing Gorge
+    ["Heavy Thorium Ore"] = { 2482 },         -- Mount Hyjal (only zone with spawn spots)
 
     ["Peacebloom"] = { Alliance = { 1429, 1426 }, Horde = { 1420, 1412 } },  -- Elwynn, Dun Morogh | Tirisfal, Mulgore
     ["Silverleaf"] = { Alliance = { 1429, 1438 }, Horde = { 1411, 1420 } },  -- Elwynn, Teldrassil | Durotar, Tirisfal
@@ -108,6 +117,8 @@ PP.BEST_ZONES = {
     ["Plaguebloom"] = { 1423, 1422 },         -- Eastern, Western Plaguelands
     ["Icecap"] = { 1452 },                    -- Winterspring
     ["Black Lotus"] = { 1428, 1452 },         -- Burning Steppes, Winterspring
+    ["Demonsage"] = { 2482 },                 -- Mount Hyjal (only zone with spawn spots)
+    ["Marefoil"] = { 2482 },                  -- Mount Hyjal (only zone with spawn spots)
 
     -- Leather: Wowhead "Best Leather Farming and Leveling 1-300 Routes" (top 3 zones per leather, scored on
     -- beast density, camps, competition and elites) and Icy Veins "WoW Forever Skinning Leveling Guide"
