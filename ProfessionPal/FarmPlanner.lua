@@ -166,16 +166,25 @@ function PP:FarmPlannerZones()
     return list
 end
 
+-- A zone whose lowest monsters are two or more levels above you (only order and a warning: never hidden)
+function PP:ZoneTooHigh(map)
+    local lv = self.ZONE_LEVEL and self.ZONE_LEVEL[map]
+    local me = self.PlayerLevel and self:PlayerLevel()
+    return (lv and type(me) == "number" and lv[1] >= me + 2) and true or false
+end
+
 -- Zones for one material: the guides' best zones first, then closest first, the most spots breaking ties.
 function PP:FarmItemZones(item)
     local list = {}
     for map, count in pairs(item.zones) do
         list[#list + 1] = { map = map, name = zoneName(map), spots = count, away = self:TravelTime(map, 50, 50),
                             here = self:CurrentMap() == map, best = self:BestZoneRank(item.name, map),
-                            enemy = self.EnemyHome and self:EnemyHome(map) or false }
+                            enemy = self.EnemyHome and self:EnemyHome(map) or false,
+                            danger = self:ZoneTooHigh(map) }
     end
     table.sort(list, function(a, b)
         if a.enemy ~= b.enemy then return b.enemy end          -- the other faction's home zones go last
+        if a.danger ~= b.danger then return b.danger end        -- then zones whose monsters are 2+ levels above you
         if (a.best or 99) ~= (b.best or 99) then return (a.best or 99) < (b.best or 99) end
         if a.here ~= b.here then return a.here end
         if a.away and b.away and a.away ~= b.away then return a.away < b.away end
@@ -678,6 +687,7 @@ function PP:RefreshFarmPlanner()
             local bits = { spotWord(picked.prof, z.spots), levelText(z.map), awayText(z.map) }
             local title, color = z.name, z.here and C.green or C.white
             if z.best then title, color = z.name .. "  -  BEST", C.gold end
+            if z.danger then title, color = z.name .. "  -  monsters above your level", C.gray end
             showRow(r, title, color, table.concat(bits, "   -   "), p, z.map, false)
         end
     else

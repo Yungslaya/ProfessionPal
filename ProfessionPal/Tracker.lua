@@ -262,7 +262,20 @@ function PP:RefreshTracker()
     end
     if not msg and skill then
         local rec = self:RecipeToLearn(def, self:StepFor(def, skill), skill)
-        if rec then msg = (rec.src == "vendor" and "BUY RECIPE: " or "LEARN: ") .. rec.name end
+        if rec then msg = (rec.src == "vendor" and "BUY RECIPE: " or rec.src == "drop" and "GET RECIPE: " or "LEARN: ") .. rec.name end
+    end
+    if not msg and skill and self.PrepNow then
+        local st = self:StepFor(def, skill)
+        local row = st and self:PrepNow(st, skill)[1]
+        if row then msg = "MAKE FIRST: " .. row.n .. " " .. row.text end
+    end
+    if not msg and skill and self.CombinedPlan then
+        local plan = self:CombinedPlan(def, self:StepFor(def, skill), skill)
+        if plan then msg = self:CombinedLine(plan) end
+    end
+    if not msg and skill and (def.key == "mining" or def.key == "herbalism") and self.BothGatherZone and self:PairOn() then
+        local z = self:BothGatherZone()
+        if z then msg = "BOTH: " .. z.place .. ", " .. z.name end
     end
     if msg then
         t.train:SetText(msg)

@@ -61,15 +61,15 @@ function PP:FarmingItems()
         end
     end
     for _, item in ipairs(list) do
-        item.name = item.name or read(C_Item and C_Item.GetItemNameByID, item.id) or read(GetItemInfo, item.id)
+        item.name = item.name or read(C_Item and C_Item.GetItemNameByID, item.id) or read((C_Item and C_Item.GetItemInfo) or GetItemInfo, item.id)
     end
     return list
 end
 
 local function stackOf(id)
     if stackSize[id] then return stackSize[id] end
-    local size = read(C_Item and C_Item.GetItemMaxStackCount, id)
-    if type(size) ~= "number" then size = select(8, read(GetItemInfo, id)) end
+    local size = read(C_Item and C_Item.GetItemMaxStackSizeByID, id)
+    if type(size) ~= "number" then size = select(8, read((C_Item and C_Item.GetItemInfo) or GetItemInfo, id)) end
     if type(size) == "number" and size > 1 then stackSize[id] = size end
     return stackSize[id]
 end

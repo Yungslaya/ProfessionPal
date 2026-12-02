@@ -50,7 +50,8 @@ local APP = {
 local LIGHT, MEDIUM, HEAVY, THICK, RUGGED = 2318, 2319, 4234, 4304, 8170
 
 PP:AddProfession{
-    key = "skinning", name = "Skinning", skillLine = 393, icon = "Interface\\Icons\\INV_Misc_Pelt_Wolf_01", gather = true,
+    key = "skinning",
+    bonus = "Enchant Gloves - Skinning lets you skin beasts one level higher. Horde: Keen Skinning Knife (+3) from the quest Unwelcome Guests in The Barrens.", name = "Skinning", skillLine = 393, icon = "Interface\\Icons\\INV_Misc_Pelt_Wolf_01", gather = true,
     ranks = {
         { name = "Apprentice", cap = 75, skill = 0, level = 0 },
         { name = "Journeyman", cap = 150, skill = 50, level = 0 },

@@ -3,6 +3,8 @@
     https://www.icy-veins.com/wow-forever/first-aid
   Forever First Aid can also make healing potions (Icy Veins); this guide uses bandages.
   Expert = book "Expert First Aid - Under Wraps" (vendor). Artisan = quest "Triage", level 35.
+  ROUTE (2026-12-01): recipe per skill range and counts from the route review; every step's reagents
+    checked against Wowhead Forever item pages (wowhead.com/forever/item=<id>&xml) and spell tooltips.
 ]]
 local _, PP = ...
 
@@ -50,16 +52,17 @@ PP:AddProfession{
                 Horde = PP.TrainerList({ { "Doctor Gregory Victor (quest)", "Hammerfall, Arathi Highlands", 1417, 73.4, 36.8 } }), Neutral = {} },
     },
     steps = {
-        { from = 1, to = 40, text = "Linen Bandage", crafts = 50, total = true, mats = { { 2589, 50, "Linen Cloth" } } },
-        { from = 40, to = 80, text = "Heavy Linen Bandage", crafts = 52, total = true, mats = { { 2589, 104, "Linen Cloth" } } },
-        { from = 80, to = 115, text = "Wool Bandage", crafts = 50, total = true, mats = { { 2592, 50, "Wool Cloth" } } },
-        { from = 115, to = 150, text = "Heavy Wool Bandage", crafts = 50, total = true, mats = { { 2592, 100, "Wool Cloth" } } },
-        { from = 150, to = 180, text = "Silk Bandage", crafts = 45, total = true, mats = { { 4306, 45, "Silk Cloth" } } },
-        { from = 180, to = 210, text = "Heavy Silk Bandage", crafts = 45, total = true, mats = { { 4306, 90, "Silk Cloth" } } },
-        { from = 210, to = 225, text = "Mageweave Bandage", crafts = 20, total = true, mats = { { 4338, 20, "Mageweave Cloth" } } },
-        { from = 225, to = 240, text = "Mageweave Bandage", crafts = 25, total = true, mats = { { 4338, 25, "Mageweave Cloth" } } },
-        { from = 240, to = 260, text = "Heavy Mageweave Bandage", crafts = 25, total = true, mats = { { 4338, 50, "Mageweave Cloth" } } },
-        { from = 260, to = 290, text = "Runecloth Bandage", crafts = 45, total = true, mats = { { 14047, 45, "Runecloth" } } },
-        { from = 290, to = 300, text = "Heavy Runecloth Bandage", crafts = 15, total = true, mats = { { 14047, 30, "Runecloth" } } },
+        { from = 1, to = 40, text = "Linen Bandage", crafts = 50, total = true, mats = { { 2589, 50, "Linen Cloth" } }, tip = "Turns yellow at 30, so a few extra crafts may be needed." },
+        { from = 40, to = 75, text = "Heavy Linen Bandage", crafts = 47, total = true, mats = { { 2589, 94, "Linen Cloth" } }, tip = "Turns yellow at 50, so a few extra crafts may be needed." },
+        { from = 75, to = 80, text = "Heavy Linen Bandage", crafts = 13, total = true, mats = { { 2589, 26, "Linen Cloth" } }, tip = "Turns yellow at 50, so a few extra crafts may be needed." },
+        { from = 80, to = 115, text = "Wool Bandage", crafts = 52, total = true, mats = { { 2592, 52, "Wool Cloth" } }, tip = "Turns yellow at 80, so a few extra crafts may be needed." },
+        { from = 115, to = 150, text = "Heavy Wool Bandage", crafts = 51, total = true, mats = { { 2592, 102, "Wool Cloth" } }, tip = "Turns yellow at 115, so a few extra crafts may be needed." },
+        { from = 150, to = 180, text = "Silk Bandage", crafts = 44, total = true, mats = { { 4306, 44, "Silk Cloth" } }, tip = "Turns yellow at 150, so a few extra crafts may be needed." },
+        { from = 180, to = 210, text = "Heavy Silk Bandage", vendor = { A = { n = "Deneb Walker", p = "Arathi Highlands", m = 1417, x = 26.9, y = 58.7 }, H = { n = "Balai Lok'Wein", p = "Dustwallow Marsh", m = 1445, x = 36.4, y = 30.4 } }, crafts = 44, total = true, mats = { { 4306, 88, "Silk Cloth" } }, tip = "Turns yellow at 180, so a few extra crafts may be needed." },
+        { from = 210, to = 225, text = "Mageweave Bandage", vendor = { A = { n = "Deneb Walker", p = "Arathi Highlands", m = 1417, x = 26.9, y = 58.7 }, H = { n = "Balai Lok'Wein", p = "Dustwallow Marsh", m = 1445, x = 36.4, y = 30.4 } }, crafts = 19, total = true, mats = { { 4338, 19, "Mageweave Cloth" } }, tip = "Turns yellow at 210, so a few extra crafts may be needed." },
+        { from = 225, to = 240, text = "Mageweave Bandage", vendor = { A = { n = "Deneb Walker", p = "Arathi Highlands", m = 1417, x = 26.9, y = 58.7 }, H = { n = "Balai Lok'Wein", p = "Dustwallow Marsh", m = 1445, x = 36.4, y = 30.4 } }, crafts = 26, total = true, mats = { { 4338, 26, "Mageweave Cloth" } }, tip = "Turns yellow at 210, so a few extra crafts may be needed." },
+        { from = 240, to = 260, text = "Heavy Mageweave Bandage", crafts = 30, total = true, mats = { { 4338, 60, "Mageweave Cloth" } }, tip = "Turns yellow at 240, so a few extra crafts may be needed." },
+        { from = 260, to = 290, text = "Runecloth Bandage", crafts = 47, total = true, mats = { { 14047, 47, "Runecloth" } }, tip = "Turns yellow at 260, so a few extra crafts may be needed." },
+        { from = 290, to = 300, text = "Heavy Runecloth Bandage", crafts = 12, total = true, mats = { { 14047, 24, "Runecloth" } }, tip = "Turns yellow at 290, so a few extra crafts may be needed." },
     },
 }

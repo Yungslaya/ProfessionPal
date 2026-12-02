@@ -36,6 +36,15 @@ function PP:WantedServices()
             if def.altSteps then
                 for _, st in ipairs(def.altSteps.steps) do want[st.text:lower()] = true end
             end
+            for _, fk in ipairs(def.forks or {}) do
+                for _, way in ipairs(fk.ways) do
+                    for _, st in ipairs(way.steps or {}) do want[st.text:lower()] = true end
+                end
+            end
+            for _, st in ipairs(def.steps or {}) do
+                for _, p in ipairs(st.prep or {}) do want[p.text:lower()] = true end
+            end
+            for _, st in ipairs(def.pairSteps and def.pairSteps.steps or {}) do want[st.text:lower()] = true end
             for _, name in ipairs(def.learn or {}) do want[name:lower()] = true end
             for _, sp in ipairs(def.spells or {}) do want[sp.name:lower()] = true end
             if self.GearBySlot then

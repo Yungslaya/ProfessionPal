@@ -164,6 +164,7 @@ end
 local DEFAULTS = {
     selected = nil,       -- profession key shown in the window
     smeltFirst = {},      -- [key] = true : use the "buy ore and smelt" plan
+    forkChoice = {},      -- [key] = { [fork id] = way index } : the way picked where a route splits
     scale = 1.0,
     locked = false,
     point = nil,          -- saved window position
@@ -173,6 +174,7 @@ local DEFAULTS = {
     harvestMarkers = true, -- small historical herb/ore markers
     harvestGuide = false,  -- approximate guidance to previously discovered herb/ore spots
     harvestAlert = false,  -- display-only gathering reminders
+    gatherMats = true,     -- crafting steps list what your gathering profession can collect first
     tracker = true,       -- small on-screen guide box
     trackerAlpha = 0.6,   -- tracker background opacity
     trackerScale = 1.0,
@@ -365,6 +367,13 @@ function PP:GetSkill(def)
             end
         end
     end
+    -- Forever's skill list by ID (also class skills like Lockpicking, which GetProfessions leaves out)
+    if C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID and def.skillLine then
+        local info = safe(C_SkillInfo.GetSkillLineInfoByID, def.skillLine)
+        if type(info) == "table" and isNum(info.rank) and info.rank > 0 then
+            return info.rank, isNum(info.maxRank) and info.maxRank or nil
+        end
+    end
     -- Classic-style skill list
     if GetNumSkillLines and GetSkillLineInfo then
         local n = safe(GetNumSkillLines) or 0
@@ -511,6 +520,7 @@ end
 
 function PP:RecipeText(def, rec)
     if rec.src == "vendor" then return "Buy the recipe: " .. rec.name end
+    if rec.src == "drop" then return "Get the recipe: " .. rec.name .. " (world drop, try the Auction House)" end
     return "Learn " .. rec.name .. " at your " .. def.name .. " trainer"
 end
 
@@ -829,10 +839,88 @@ function PP:StepFor(def, skill)
             if skill >= st.from and skill < st.to then return st end
         end
     end
+    -- the gathering-partner route (Cooking with Fishing), when you have the partner skill
+    if def.pairSteps and self.PairOn and self:PairOn() and self.PairFor and self:PairFor(def) then
+        for _, st in ipairs(def.pairSteps.steps) do
+            if skill >= st.from and skill < st.to then return st end
+        end
+    end
+    local fst = self:ForkStep(def, skill)
+    if fst then return fst end
     for _, st in ipairs(def.steps) do
         if skill >= st.from and skill < st.to then return st end
     end
     return nil
+end
+
+-- ---------- where the route splits ----------
+-- def.forks = { { id, from, to, ways = { { name, why, plans = { itemID }, steps = { ... } } } } }
+-- The first way is the usual one. A way that needs plans is skipped (unless picked) when you
+-- neither know its recipe nor carry the plans, so the guide falls back to one you can do.
+function PP:ForkAt(def, skill)
+    for _, fk in ipairs(def.forks or {}) do
+        if skill >= fk.from and skill < fk.to then return fk end
+    end
+end
+
+function PP:WayUsable(def, way)
+    if not (way.plans and way.plans[1]) then return true end
+    for _, item in ipairs(way.plans) do
+        if self:Count(item) > 0 then return true end
+    end
+    local st = way.steps and way.steps[1]
+    local rec = st and self:StepRecipe(def, st)
+    return rec and self:KnowsRecipe(def, rec) == true or false
+end
+
+function PP:ForkWayIndex(def, fk)
+    local saved = self.db.forkChoice and self.db.forkChoice[def.key]
+    local i = saved and saved[fk.id]
+    if i and fk.ways[i] then return i, true end
+    for k, way in ipairs(fk.ways) do
+        if self:WayUsable(def, way) then return k, false end
+    end
+    return 1, false
+end
+
+function PP:ForkStep(def, skill)
+    local fk = self:ForkAt(def, skill)
+    if not fk then return nil end
+    local way = fk.ways[self:ForkWayIndex(def, fk)]
+    for _, st in ipairs(way and way.steps or {}) do
+        if skill >= st.from and skill < st.to then return st end
+    end
+    return nil
+end
+
+-- Pick the next way at the fork you are on (the window's "Other way" button)
+function PP:NextForkWay(def, skill)
+    local fk = self:ForkAt(def, skill or 1)
+    if not fk then return end
+    self.db.forkChoice = self.db.forkChoice or {}
+    self.db.forkChoice[def.key] = self.db.forkChoice[def.key] or {}
+    local i = self:ForkWayIndex(def, fk)
+    self.db.forkChoice[def.key][fk.id] = (i % #fk.ways) + 1
+end
+
+-- ---------- make first: bolts, bars and parts this step uses ----------
+-- step.prep = { { makes = itemID, crafts, text, mats = { { item, count, name } } } } :
+-- what to make right before the step. Returns rows { text, makes, n, have } still to make.
+function PP:PrepNow(st, skill)
+    local out = {}
+    if not st.prep then return out end
+    local n = self:CraftsNow(st, skill or st.from)
+    for _, p in ipairs(st.prep) do
+        local need = 0
+        for _, m in ipairs(st.mats or {}) do
+            if m[1] == p.makes then need = PP.MatNeed(st, m, n) end
+        end
+        local have = self:Count(p.makes)
+        if need > have then
+            out[#out + 1] = { text = p.text, makes = p.makes, n = need - have, have = have, prep = p }
+        end
+    end
+    return out
 end
 
 -- About how many crafts you need to go from skill a to skill b inside a step
@@ -880,6 +968,18 @@ function PP:ShoppingList(def, skill, max)
             n = math.max(n, st.crafts - self:Count(st.makes))
         end
         if st.makes then made[st.makes] = true end
+        for _, row in ipairs(self:PrepNow(st, s)) do
+            made[row.makes] = true
+            local share = math.min(1, row.n / math.max(1, row.prep.crafts))
+            for _, m in ipairs(row.prep.mats or {}) do
+                local key = m[1]
+                if not totals[key] then
+                    totals[key] = { item = m[1], name = m[3] or tostring(m[1]), need = 0 }
+                    order[#order + 1] = key
+                end
+                totals[key].need = totals[key].need + math.ceil(m[2] * share)
+            end
+        end
         for _, m in ipairs(st.mats or {}) do
             local key = m[1]
             if not totals[key] then
@@ -992,4 +1092,17 @@ SlashCmdList.PROFESSIONPAL = function(msg)
     elseif (command == "fish" or command == "fishing") and PP.FishingCommand then PP:FishingCommand(arg)
     elseif (command == "camp" or command == "rest") and PP.CampCommand then PP:CampCommand(arg)
     elseif PP.Toggle then PP:Toggle() end
+end
+
+-- The seller for a step's recipe: the step's own, else the same recipe's elsewhere in the guide
+function PP:StepVendor(def, st)
+    if st.vendor then return st.vendor end
+    local function find(list)
+        for _, o in ipairs(list or {}) do if o.text == st.text and o.vendor then return o.vendor end end
+    end
+    local v = find(def.steps)
+    for _, fk in ipairs(def.forks or {}) do
+        for _, way in ipairs(fk.ways) do v = v or find(way.steps) end
+    end
+    return v or find(def.pairSteps and def.pairSteps.steps) or find(def.altSteps and def.altSteps.steps)
 end

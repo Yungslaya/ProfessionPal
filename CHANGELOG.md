@@ -2,6 +2,23 @@
 
 Every released version, newest first.
 
+## 2.0.0 (2026-12-01)
+
+- **New crafting routes.** Alchemy, Blacksmithing, Cooking, Enchanting, Engineering, First Aid, Leatherworking and Tailoring take new, cheaper paths to 300.
+- **Make first.** Bolts, bars and parts are made right before the step that uses them, not hundreds at once. The window and tracker say how many, counting what is already in your bags.
+- **Another way when plans are missing.** Where a step needs plans you may not have (Tailoring and Blacksmithing 270-300, Engineering 286-300), the guide picks a way you can do. Click **Other way** to switch.
+- **Gather and craft together.** With Herbalism, Mining or Skinning next to your craft, the guide plans both: if the next materials need more gathering skill, it first sends you to raise it (or train it), then lists what to gather and the best zone, then the craft. Mining turns bars into ore for you, and the gathering window shows what your craft needs next. Turn it off in Settings to buy everything instead.
+- **Cooking with Fishing.** If you fish, Cooking switches to a route of fish you catch yourself (Brilliant Smallfish, Longjaw, Catfish, Mithril Headed Trout, Redgill, Nightfin Soup). Each step names the water to fish, the skill it needs and how safe it is for your level, and pins a spot on the map. If your Fishing is too low, the guide sends you to raise it first. Nightfin Snapper is marked as night only.
+- **Enchanting with Tailoring.** If you tailor, the Enchanting steps say which green Tailoring piece to make and disenchant for the dust you need, and about how many. The Tailoring window shows what your Enchanting needs next.
+- **Herbalism and Mining together.** With both, their windows show the place to gather for the stretch your skills are in: which herbs and ore, the zone and area, open to your faction and safe for your level, with a Map button for both.
+- **Safer farm spots.** The Farm Planner puts zones whose monsters are two or more levels above you last, and says so.
+- **Skill bonuses.** Mining, Herbalism and Skinning list the gear and buffs that add skill.
+- **Lockpicking for Rogues.** Where to pick boxes from 1 to 300, and why the skill stops at five times your level.
+- **Recipe sellers.** Recipe steps show the seller for your faction. World-drop recipes say to check the Auction House.
+- **Cooking without fishing.** The old meat route is still there: Settings > Meat route.
+
+Type `/reload` after updating.
+
 ## 1.9.1 (2026-11-30)
 
 - **Mount Hyjal in the Farm Planner.** Heavy Thorium Ore, Demonsage and Marefoil now show up, with Mount Hyjal as the place to farm them.

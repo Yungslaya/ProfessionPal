@@ -59,7 +59,8 @@ local APP = {
 }
 
 PP:AddProfession{
-    key = "herbalism", name = "Herbalism", skillLine = 182, icon = "Interface\\Icons\\Spell_Nature_NatureTouchGrow", gather = true,
+    key = "herbalism",
+    bonus = "Enchant Gloves - Herbalism (+2) or Advanced Herbalism (+5), Herbalist's Gloves (+5, world drop), Apothecary Gloves (+2, Horde quest Serpentbloom), Goldthorn Tea (+15 for a while, Cooking 175). With +5 you can pick Kingsblood from 120.", name = "Herbalism", skillLine = 182, icon = "Interface\\Icons\\Spell_Nature_NatureTouchGrow", gather = true,
     spells = { { name = "Find Herbs", id = 2383 } },
     ranks = {
         { name = "Apprentice", cap = 75, skill = 0, level = 0 },

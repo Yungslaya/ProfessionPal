@@ -16,6 +16,8 @@
       It is expensive (lots of Thorium + new Azerothium Bars). We have not played it ourselves.
     - Pexmit is a RARE spawn in Mount Hyjal. He may be hard to find.
     - Which crafts need an anvil (marked "anvil") is from Classic.
+  ROUTE (2026-12-01): recipe per skill range and counts from the route review; every step's reagents
+    checked against Wowhead Forever item pages (wowhead.com/forever/item=<id>&xml) and spell tooltips.
 ]]
 
 local _, PP = ...
@@ -124,75 +126,54 @@ PP:AddProfession{
 
     -- mats = { itemID or name, per craft, "Name" }. crafts = about how many for the whole step.
     steps = {
-        -- Icy Veins 1-225
-        { from = 1, to = 25, text = "Rough Sharpening Stone", crafts = 30,
-          mats = { { ROUGH_STONE, 1, "Rough Stone" } } },
-        { from = 25, to = 50, text = "Rough Grinding Stone", crafts = 30, makes = ROUGH_GS,
-          mats = { { ROUGH_STONE, 2, "Rough Stone" } },
-          tip = "Keep them. You need 16 at skill 67." },
-        { from = 50, to = 67, text = "Coarse Grinding Stone", crafts = 36, makes = COARSE_GS, keepAll = true,
-          mats = { { COARSE_STONE, 2, "Coarse Stone" } },
-          tip = "Make all 36, even past 67. Keep them for Bronze Bracers." },
-        { from = 67, to = 75, text = "Runed Copper Gauntlets", crafts = 8, anvil = true,
-          mats = { { COPPER, 8, "Copper Bar" }, { ROUGH_GS, 2, "Rough Grinding Stone" } } },
-        { from = 75, to = 80, text = "Runed Copper Belt", crafts = 5, anvil = true,
-          mats = { { COPPER, 10, "Copper Bar" } },
-          tip = "Train Journeyman first (level 10)." },
-        { from = 80, to = 95, text = "Rough Bronze Leggings", crafts = 15, anvil = true,
-          mats = { { BRONZE, 6, "Bronze Bar" } } },
-        { from = 95, to = 100, text = "Patterned Bronze Bracers", crafts = 5, anvil = true,
-          mats = { { BRONZE, 5, "Bronze Bar" }, { COARSE_GS, 2, "Coarse Grinding Stone" } } },
-        { from = 100, to = 112, text = "Heavy Grinding Stone", crafts = 20, makes = HEAVY_GS, keepAll = true,
-          mats = { { HEAVY_STONE, 3, "Heavy Stone" } },
-          tip = "Make all 20, even past 112. Keep them for skill 175." },
-        { from = 112, to = 125, text = "Patterned Bronze Bracers", crafts = 13, anvil = true,
-          mats = { { BRONZE, 5, "Bronze Bar" }, { COARSE_GS, 2, "Coarse Grinding Stone" } } },
-        { from = 125, to = 150, text = "Bronze Warhammer", crafts = 25, anvil = true,
-          mats = { { BRONZE, 8, "Bronze Bar" }, { MED_LEATHER, 1, "Medium Leather" }, { STRONG_FLUX, 1, "Strong Flux" } },
-          tip = "Strong Flux: Blacksmithing Supplies vendor." },
-        { from = 150, to = 165, text = "Bronze Warhammer", crafts = 19, anvil = true,
-          mats = { { BRONZE, 8, "Bronze Bar" }, { MED_LEATHER, 1, "Medium Leather" }, { STRONG_FLUX, 1, "Strong Flux" } },
-          tip = "Train Expert first (level 20)." },
-        { from = 165, to = 175, text = "Green Iron Bracers", crafts = 15, anvil = true,
-          mats = { { IRON, 6, "Iron Bar" }, { GREEN_DYE, 1, "Green Dye" } },
-          tip = "Green Dye: Tamar (Orgrimmar) or Bombus Finespindle (Ironforge)." },
-        { from = 175, to = 185, text = "Golden Scale Bracers", crafts = 10, anvil = true,
-          mats = { { STEEL, 5, "Steel Bar" }, { HEAVY_GS, 2, "Heavy Grinding Stone" } },
-          tip = "Use the 20 Heavy Grinding Stones you saved." },
-        { from = 185, to = 200, text = "Heavy Mithril Gauntlet", crafts = 15, anvil = true,
-          mats = { { MITHRIL, 6, "Mithril Bar" }, { MAGEWEAVE, 4, "Mageweave Cloth" } } },
-        { from = 200, to = 215, text = "Mithril Plate Pants", crafts = 19, anvil = true,
-          mats = { { MITHRIL, 12, "Mithril Bar" } },
-          tip = "Train Artisan now (level 35): Booty Bay." },
-        { from = 215, to = 225, text = "Heavy Mithril Breastplate", crafts = 10, anvil = true,
-          mats = { { MITHRIL, 16, "Mithril Bar" } } },
-
-        -- Wowhead 225-300 (not tested live yet)
-        { from = 225, to = 235, text = "Dense Weightstone", crafts = 15,
-          mats = { { DENSE_STONE, 1, "Dense Stone" } } },
-        { from = 235, to = 240, text = "Mithril Coif", crafts = 12, anvil = true,
-          mats = { { MITHRIL, 10, "Mithril Bar" }, { MAGEWEAVE, 6, "Mageweave Cloth" } } },
-        { from = 240, to = 246, text = "Heavy Mithril Boots", crafts = 17, anvil = true,
-          mats = { { MITHRIL, 14, "Mithril Bar" }, { THICK_LEATHER, 4, "Thick Leather" } } },
-        { from = 246, to = 250, text = "Big Black Mace", crafts = 12, anvil = true,
-          mats = { { MITHRIL, 16, "Mithril Bar" }, { BLACK_PEARL, 1, "Black Pearl" }, { SHADOWGEM, 4, "Shadowgem" },
-                   { SOLID_GS, 1, "Solid Grinding Stone" }, { THICK_LEATHER, 2, "Thick Leather" } } },
-        { from = 250, to = 257, text = "Arcanite Skeleton Key", crafts = 10,
-          mats = { { ARCANITE, 1, "Arcanite Bar" }, { DENSE_GS, 1, "Dense Grinding Stone" } } },
-        { from = 257, to = 270, text = "Ebon Shiv", crafts = 20, anvil = true, vendor = MAGNUS,
-          mats = { { MITHRIL, 12, "Mithril Bar" }, { TRUESILVER, 6, "Truesilver Bar" }, { STAR_RUBY, 2, "Star Ruby" },
-                   { SOLID_GS, 1, "Solid Grinding Stone" }, { THICK_LEATHER, 2, "Thick Leather" } },
-          tip = "Buy Plans: Ebon Shiv first." },
-        { from = 270, to = 275, text = "Bold Dirk", crafts = 5, anvil = true, vendor = PEXMIT,
-          mats = { { THORIUM, 30, "Thorium Bar" }, { ESS_AIR, 4, "Essence of Air" },
-                   { AZEROTHIUM, 10, "Azerothium Bar" }, { RUGGED_LEATHER, 4, "Rugged Leather" } },
-          tip = "Buy Plans: Bold Dirk first. Pexmit is a rare spawn." },
-        { from = 275, to = 279, text = "Ornate Thorium Handaxe", crafts = 4, anvil = true, vendor = MAGNUS,
-          mats = { { THORIUM, 20, "Thorium Bar" }, { LARGE_OPAL, 2, "Large Opal" },
-                   { DENSE_GS, 2, "Dense Grinding Stone" }, { RUGGED_LEATHER, 4, "Rugged Leather" } },
-          tip = "Buy Plans: Ornate Thorium Handaxe first." },
-        { from = 279, to = 300, text = "Bold Dirk", crafts = 24, anvil = true, vendor = PEXMIT,
-          mats = { { THORIUM, 30, "Thorium Bar" }, { ESS_AIR, 4, "Essence of Air" },
-                   { AZEROTHIUM, 10, "Azerothium Bar" }, { RUGGED_LEATHER, 4, "Rugged Leather" } } },
+        { from = 1, to = 25, text = "Rough Sharpening Stone", crafts = 30, total = true, mats = { { 2835, 30, "Rough Stone" } }, tip = "Turns yellow at 15, so a few extra crafts may be needed." },
+        { from = 25, to = 75, text = "Rough Grinding Stone", crafts = 84, total = true, mats = { { 2835, 168, "Rough Stone" } }, tip = "Turns yellow at 45, so a few extra crafts may be needed." },
+        { from = 75, to = 84, text = "Coarse Grinding Stone", crafts = 60, total = true, makes = 3478, keepAll = true, mats = { { 2836, 120, "Coarse Stone" } }, tip = "Keep what you make: a later step uses them." },
+        { from = 84, to = 95, text = "Rough Bronze Leggings", crafts = 11, total = true, anvil = true, mats = { { 2841, 66, "Bronze Bar" } } },
+        { from = 95, to = 100, text = "Patterned Bronze Bracers", crafts = 5, total = true, anvil = true, mats = { { 2841, 25, "Bronze Bar" }, { 3478, 10, "Coarse Grinding Stone" } } },
+        { from = 100, to = 115, text = "Heavy Grinding Stone", crafts = 30, total = true, makes = 3486, keepAll = true, mats = { { 2838, 90, "Heavy Stone" } }, tip = "Keep what you make: a later step uses them." },
+        { from = 115, to = 125, text = "Patterned Bronze Bracers", crafts = 10, total = true, anvil = true, mats = { { 2841, 50, "Bronze Bar" }, { 3478, 20, "Coarse Grinding Stone" } } },
+        { from = 125, to = 140, text = "Silvered Bronze Gauntlets", crafts = 15, total = true, anvil = true, mats = { { 2841, 120, "Bronze Bar" }, { 2842, 15, "Silver Bar" }, { 3478, 30, "Coarse Grinding Stone" } } },
+        { from = 140, to = 175, text = "Green Iron Bracers", crafts = 40, total = true, anvil = true, mats = { { 3575, 240, "Iron Bar" }, { 2605, 40, "Green Dye" } }, tip = "Turns yellow at 165, so a few extra crafts may be needed." },
+        { from = 175, to = 180, text = "Solid Grinding Stone", crafts = 8, total = true, makes = 7966, keepAll = true, mats = { { 7912, 32, "Solid Stone" } }, tip = "Keep what you make: a later step uses them." },
+        { from = 180, to = 185, text = "Solid Sharpening Stone", crafts = 28, total = true, mats = { { 7912, 28, "Solid Stone" } }, tip = "Turns yellow at 175, so a few extra crafts may be needed." },
+        { from = 185, to = 195, text = "Golden Scale Bracers", crafts = 15, total = true, anvil = true, mats = { { 3859, 75, "Steel Bar" }, { 3486, 30, "Heavy Grinding Stone" } }, tip = "Turns yellow at 185, so a few extra crafts may be needed." },
+        { from = 195, to = 210, text = "Mithril Plate Pants", crafts = 17, total = true, anvil = true, mats = { { 3860, 204, "Mithril Bar" } }, tip = "Turns yellow at 205, so a few extra crafts may be needed." },
+        { from = 210, to = 225, text = "Mithril Spurs", crafts = 15, total = true, anvil = true, mats = { { 3860, 60, "Mithril Bar" }, { 7966, 45, "Solid Grinding Stone" } }, prep = { { makes = 7966, crafts = 37, text = "Solid Grinding Stone", mats = { { 7912, 148, "Solid Stone" } } } } },
+        { from = 225, to = 235, text = "Dense Sharpening Stone", crafts = 16, total = true, mats = { { 12365, 16, "Dense Stone" } }, tip = "Turns yellow at 230, so a few extra crafts may be needed." },
+        { from = 235, to = 245, text = "Mithril Spurs", crafts = 28, total = true, anvil = true, mats = { { 3860, 112, "Mithril Bar" }, { 7966, 84, "Solid Grinding Stone" } }, tip = "Turns yellow at 230, so a few extra crafts may be needed.", prep = { { makes = 7966, crafts = 84, text = "Solid Grinding Stone", mats = { { 7912, 336, "Solid Stone" } } } } },
+        { from = 245, to = 270, text = "Imperial Plate Bracers", crafts = 27, total = true, anvil = true, mats = { { 12359, 540, "Thorium Bar" }, { 7910, 27, "Star Ruby" } }, tip = "Turns yellow at 265, so a few extra crafts may be needed. The plans are a quest reward: A Blue Light Bargain, then Imperial Plate Bracer." },
+        { from = 270, to = 290, text = "Radiant Boots", crafts = 22, total = true, anvil = true, mats = { { 12359, 308, "Thorium Bar" }, { 7077, 88, "Heart of Fire" } }, tip = "Turns yellow at 285, so a few extra crafts may be needed." },
+        { from = 290, to = 300, text = "Radiant Leggings", crafts = 10, total = true, anvil = true, mats = { { 12359, 200, "Thorium Bar" }, { 7077, 40, "Heart of Fire" } } },
+    },
+    -- other ways through part of the route: the player can switch in the window
+    forks = {
+        { id = "alt_125", from = 125, to = 140, ways = {
+            { name = "Silvered Bronze Gauntlets", why = "The usual pick.", steps = { { from = 125, to = 140, text = "Silvered Bronze Gauntlets", crafts = 15, total = true, anvil = true, mats = { { 2841, 120, "Bronze Bar" }, { 2842, 15, "Silver Bar" }, { 3478, 30, "Coarse Grinding Stone" } } } } },
+            { name = "Bronze Warhammer", why = "Same points: pick it if its materials cost less on your realm.", steps = { { from = 125, to = 140, text = "Bronze Warhammer", crafts = 15, total = true, anvil = true, mats = { { 2841, 120, "Bronze Bar" }, { 3466, 15, "Strong Flux" }, { 2319, 15, "Medium Leather" } } } } } } },
+        { id = "mithril_spurs_plans", from = 210, to = 245, ways = {
+            { name = "Mithril Spurs", why = "Needs Plans: Mithril Spurs (a world drop: check the Auction House).", plans = { 7989 }, steps = {
+                { from = 210, to = 225, text = "Mithril Spurs", crafts = 15, total = true, anvil = true, mats = { { 3860, 60, "Mithril Bar" }, { 7966, 45, "Solid Grinding Stone" } }, prep = { { makes = 7966, crafts = 37, text = "Solid Grinding Stone", mats = { { 7912, 148, "Solid Stone" } } } } },
+                { from = 225, to = 235, text = "Dense Sharpening Stone", crafts = 16, total = true, mats = { { 12365, 16, "Dense Stone" } }, tip = "Turns yellow at 230, so a few extra crafts may be needed." },
+                { from = 235, to = 245, text = "Mithril Spurs", crafts = 28, total = true, anvil = true, mats = { { 3860, 112, "Mithril Bar" }, { 7966, 84, "Solid Grinding Stone" } }, tip = "Turns yellow at 230, so a few extra crafts may be needed.", prep = { { makes = 7966, crafts = 84, text = "Solid Grinding Stone", mats = { { 7912, 336, "Solid Stone" } } } } } } },
+            { name = "Heavy Mithril", why = "No special plans needed.", plans = {  }, steps = {
+                { from = 210, to = 215, text = "Heavy Mithril Axe", crafts = 6, total = true, anvil = true, mats = { { 3860, 72, "Mithril Bar" }, { 3864, 12, "Citrine" }, { 7966, 6, "Solid Grinding Stone" }, { 4234, 24, "Heavy Leather" } }, tip = "Turns yellow at 210, so a few extra crafts may be needed." },
+                { from = 215, to = 225, text = "Mithril Coif", crafts = 10, total = true, anvil = true, mats = { { 3860, 100, "Mithril Bar" }, { 4338, 60, "Mageweave Cloth" } } },
+                { from = 225, to = 235, text = "Dense Sharpening Stone", crafts = 16, total = true, mats = { { 12365, 16, "Dense Stone" } }, tip = "Turns yellow at 230, so a few extra crafts may be needed." },
+                { from = 235, to = 240, text = "Heavy Mithril Boots", crafts = 11, total = true, anvil = true, mats = { { 3860, 154, "Mithril Bar" }, { 4304, 44, "Thick Leather" } }, tip = "Turns yellow at 230, so a few extra crafts may be needed." },
+                { from = 240, to = 245, text = "Imperial Plate Belt", crafts = 5, total = true, anvil = true, mats = { { 12359, 110, "Thorium Bar" }, { 8170, 30, "Rugged Leather" }, { 7909, 5, "Aquamarine" } }, tip = "The plans are a quest reward: A Blue Light Bargain, then Imperial Plate Belt, then Imperial Plate Bracer." } } } } },
+        { id = "the_last_plans", from = 270, to = 300, ways = {
+            { name = "Radiant", why = "Needs Plans: Radiant Boots and Plans: Radiant Leggings (a world drop: check the Auction House).", plans = { 12697, 12713 }, steps = {
+                { from = 270, to = 290, text = "Radiant Boots", crafts = 22, total = true, anvil = true, mats = { { 12359, 308, "Thorium Bar" }, { 7077, 88, "Heart of Fire" } }, tip = "Turns yellow at 285, so a few extra crafts may be needed." },
+                { from = 290, to = 300, text = "Radiant Leggings", crafts = 10, total = true, anvil = true, mats = { { 12359, 200, "Thorium Bar" }, { 7077, 40, "Heart of Fire" } } } } },
+            { name = "Radiant Boots", why = "Needs Plans: Radiant Boots (a world drop: check the Auction House).", plans = { 12697 }, steps = {
+                { from = 270, to = 290, text = "Radiant Boots", crafts = 22, total = true, anvil = true, mats = { { 12359, 308, "Thorium Bar" }, { 7077, 88, "Heart of Fire" } }, tip = "Turns yellow at 285, so a few extra crafts may be needed." },
+                { from = 290, to = 300, text = "Imperial Plate Leggings", crafts = 10, total = true, anvil = true, mats = { { 12359, 440, "Thorium Bar" }, { 7910, 20, "Star Ruby" } }, tip = "The plans are a quest reward: Imperial Plate Leggings." } } },
+            { name = "Thorium Leggings", why = "Needs Plans: Thorium Leggings (a world drop: check the Auction House).", plans = { 12704 }, steps = {
+                { from = 270, to = 275, text = "Imperial Plate Bracers", crafts = 11, total = true, anvil = true, mats = { { 12359, 220, "Thorium Bar" }, { 7910, 11, "Star Ruby" } }, tip = "Turns yellow at 265, so a few extra crafts may be needed." },
+                { from = 275, to = 300, text = "Thorium Leggings", crafts = 27, total = true, anvil = true, mats = { { 12359, 702, "Thorium Bar" }, { 11186, 108, "Red Power Crystal" } }, tip = "Turns yellow at 295, so a few extra crafts may be needed." } } },
+            { name = "Imperial Plate", why = "No special plans needed.", plans = {  }, steps = {
+                { from = 270, to = 290, text = "Imperial Plate Boots", crafts = 20, total = true, anvil = true, mats = { { 12359, 680, "Thorium Bar" }, { 7910, 20, "Star Ruby" }, { 7909, 20, "Aquamarine" } }, tip = "The plans are a quest reward: Imperial Plate Boots." },
+                { from = 290, to = 300, text = "Imperial Plate Leggings", crafts = 10, total = true, anvil = true, mats = { { 12359, 440, "Thorium Bar" }, { 7910, 20, "Star Ruby" } }, tip = "The plans are a quest reward: Imperial Plate Leggings." } } } } },
     },
 }

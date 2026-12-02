@@ -117,6 +117,10 @@ local function skillBonus()
             end
         end
     end
+    if C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID and def.skillLine then
+        local info = safe(C_SkillInfo.GetSkillLineInfoByID, def.skillLine)
+        if type(info) == "table" and num(info.maxRank) and info.maxRank > 0 then return info.maxRank end
+    end
     if GetNumSkillLines and GetSkillLineInfo then
         for i = 1, num(safe(GetNumSkillLines)) or 0 do
             local p = pack(safe(GetSkillLineInfo, i))

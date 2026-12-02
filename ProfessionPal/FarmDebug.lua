@@ -34,6 +34,14 @@ function PP:FarmDebugReport()
             if type(idx) == "number" then out[#out+1] = "Profession API: " .. query(GetProfessionInfo, idx) end
         end
     end
+    if C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID then
+        for _, def in ipairs(self.professions or {}) do
+            local ok, info = pcall(C_SkillInfo.GetSkillLineInfoByID, def.skillLine)
+            if ok and type(info) == "table" then
+                out[#out+1] = "Skill list API: " .. def.name .. " " .. tostring(info.rank) .. "/" .. tostring(info.maxRank)
+            end
+        end
+    end
     if GetNumSkillLines and GetSkillLineInfo then
         local ok, count = pcall(GetNumSkillLines)
         if ok and type(count) == "number" then

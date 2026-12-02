@@ -7,6 +7,8 @@
   Zephras Isle map ID fixed to 2521 (Icy Veins printed 2991 on this page; Wowhead Forever uses 2521).
   Stormwind trainers moved to WoW Forever's (modern) Stormwind map coordinates.
   Trainer row: { name, place, mapID, x, y }
+  ROUTE (2026-12-01): recipe per skill range and counts from the route review; every step's reagents
+    checked against Wowhead Forever item pages (wowhead.com/forever/item=<id>&xml) and spell tooltips.
 ]]
 local _, PP = ...
 
@@ -82,41 +84,20 @@ PP:AddProfession{
         },
     }),
     steps = {
-        { from = 1, to = 10, text = "Minor Arcane Elixir", crafts = 9, total = true,
-          mats = { { 2447, 9, "Peacebloom" }, { 3371, 9, "Empty Vial" } } },
-        { from = 10, to = 55, text = "Elixir of Minor Defense", crafts = 45, total = true,
-          mats = { { 765, 45, "Silverleaf" }, { 2447, 45, "Peacebloom" }, { 3371, 45, "Empty Vial" } } },
-        { from = 55, to = 65, text = "Minor Mana Potion", crafts = 10, total = true,
-          mats = { { 785, 10, "Mageroyal" }, { 2447, 10, "Peacebloom" }, { 3371, 10, "Empty Vial" } } },
-        { from = 65, to = 75, text = "Elixir of Minor Fortitude", crafts = 10, total = true,
-          mats = { { 2449, 20, "Earthroot" }, { 2447, 10, "Peacebloom" }, { 3371, 10, "Empty Vial" } } },
-        { from = 75, to = 90, text = "Elixir of Minor Fortitude", crafts = 17, total = true,
-          mats = { { 2449, 34, "Earthroot" }, { 2447, 17, "Peacebloom" }, { 3371, 17, "Empty Vial" } } },
-        { from = 90, to = 120, text = "Elixir of Wisdom", crafts = 30, total = true,
-          mats = { { 785, 30, "Mageroyal" }, { 2450, 60, "Briarthorn" }, { 3371, 30, "Empty Vial" } } },
-        { from = 120, to = 150, text = "Lesser Mana Potion", crafts = 31, total = true,
-          mats = { { 785, 31, "Mageroyal" }, { 3820, 31, "Stranglekelp" }, { 3371, 31, "Empty Vial" } } },
-        { from = 150, to = 160, text = "Lesser Mana Potion", crafts = 14, total = true,
-          mats = { { 785, 14, "Mageroyal" }, { 3820, 14, "Stranglekelp" }, { 3371, 14, "Empty Vial" } } },
-        { from = 160, to = 185, text = "Mana Potion", crafts = 26, total = true,
-          mats = { { 3356, 26, "Kingsblood" }, { 3820, 26, "Stranglekelp" }, { 3372, 26, "Leaded Vial" } } },
-        { from = 185, to = 205, text = "Elixir of Agility", crafts = 20, total = true,
-          mats = { { 3821, 20, "Goldthorn" }, { 3820, 20, "Stranglekelp" }, { 3372, 20, "Leaded Vial" } } },
-        { from = 205, to = 225, text = "Greater Mana Potion", crafts = 21, total = true,
-          mats = { { 3821, 21, "Goldthorn" }, { 3358, 21, "Khadgar's Whisker" }, { 3372, 21, "Leaded Vial" } } },
-        -- Wowhead 225-300
-        { from = 225, to = 226, text = "Philosopher's Stone", crafts = 1, total = true, src = "wowhead",
-          tip = "Buy Recipe: Philosopher's Stone (Alchemist Pestlezugg). Keep the stone.",
-          mats = { { 3575, 4, "Iron Bar" }, { 9262, 1, "Black Vitriol" }, { 8831, 4, "Purple Lotus" }, { 4625, 4, "Firebloom" } } },
-        { from = 226, to = 240, text = "Greater Mana Potion", crafts = 20, total = true, src = "wowhead",
-          mats = { { 3358, 20, "Khadgar's Whisker" }, { 3821, 20, "Goldthorn" }, { 3372, 20, "Leaded Vial" } } },
-        { from = 240, to = 260, text = "Draught of Detect Undead", crafts = 23, total = true, src = "wowhead",
-          mats = { { 8836, 23, "Arthas' Tears" }, { 8925, 23, "Crystal Vial" } } },
-        { from = 260, to = 270, text = "Superior Mana Potion", crafts = 10, total = true, src = "wowhead",
-          tip = "Buy Recipe: Superior Mana Potion (Ulthir Algernon).",
-          mats = { { 8838, 20, "Sungrass" }, { 8839, 20, "Blindweed" }, { 8925, 10, "Crystal Vial" } } },
-        { from = 270, to = 300, text = "Major Discolored Healing Potion", crafts = 31, total = true, src = "wowhead",
-          tip = "Taught after a short quest: the Odd Child (Westfall) or Apothecary Renferrel (Silverpine).",
-          mats = { { 8925, 31, "Crystal Vial" }, { 13466, 31, "Plaguebloom" }, { 730, 31, "Murloc Eye" } } },
+        { from = 1, to = 10, text = "Elixir of Minor Force", crafts = 9, total = true, mats = { { 765, 9, "Silverleaf" }, { 3371, 9, "Empty Vial" } } },
+        { from = 10, to = 55, text = "Elixir of Minor Defense", crafts = 45, total = true, mats = { { 765, 45, "Silverleaf" }, { 2447, 45, "Peacebloom" }, { 3371, 45, "Empty Vial" } } },
+        { from = 55, to = 65, text = "Minor Mana Potion", crafts = 10, total = true, mats = { { 785, 10, "Mageroyal" }, { 2447, 10, "Peacebloom" }, { 3371, 10, "Empty Vial" } } },
+        { from = 65, to = 90, text = "Elixir of Minor Fortitude", crafts = 28, total = true, mats = { { 2449, 56, "Earthroot" }, { 2447, 28, "Peacebloom" }, { 3371, 28, "Empty Vial" } }, tip = "Turns yellow at 80, so a few extra crafts may be needed." },
+        { from = 90, to = 120, text = "Elixir of Wisdom", crafts = 30, total = true, mats = { { 785, 30, "Mageroyal" }, { 2450, 60, "Briarthorn" }, { 3371, 30, "Empty Vial" } } },
+        { from = 120, to = 130, text = "Lesser Mana Potion", crafts = 10, total = true, mats = { { 785, 10, "Mageroyal" }, { 3820, 10, "Stranglekelp" }, { 3371, 10, "Empty Vial" } } },
+        { from = 130, to = 150, text = "Fire Oil", crafts = 20, total = true, makes = 6371, keepAll = true, mats = { { 6359, 40, "Firefin Snapper" }, { 3371, 20, "Empty Vial" } }, tip = "Keep what you make: a later step uses them." },
+        { from = 150, to = 165, text = "Elixir of Fire Power", crafts = 15, total = true, mats = { { 6371, 30, "Fire Oil" }, { 3356, 15, "Kingsblood" }, { 3372, 15, "Leaded Vial" } } },
+        { from = 165, to = 195, text = "Mana Potion", crafts = 36, total = true, mats = { { 3820, 36, "Stranglekelp" }, { 3356, 36, "Kingsblood" }, { 3372, 36, "Leaded Vial" } }, tip = "Turns yellow at 180, so a few extra crafts may be needed." },
+        { from = 195, to = 225, text = "Nature Protection Potion", vendor = { n = "Alchemist Pestlezugg", p = "Tanaris", m = 1446, x = 50.9, y = 27.0 }, crafts = 36, total = true, mats = { { 3357, 36, "Liferoot" }, { 3820, 36, "Stranglekelp" }, { 3372, 36, "Leaded Vial" } }, tip = "Turns yellow at 210, so a few extra crafts may be needed." },
+        { from = 225, to = 235, text = "Nature Protection Potion", vendor = { n = "Alchemist Pestlezugg", p = "Tanaris", m = 1446, x = 50.9, y = 27.0 }, crafts = 26, total = true, mats = { { 3357, 26, "Liferoot" }, { 3820, 26, "Stranglekelp" }, { 3372, 26, "Leaded Vial" } }, tip = "Turns yellow at 210, so a few extra crafts may be needed." },
+        { from = 235, to = 250, text = "Elixir of Greater Intellect", crafts = 15, total = true, mats = { { 8839, 15, "Blindweed" }, { 3358, 15, "Khadgar's Whisker" }, { 8925, 15, "Crystal Vial" } } },
+        { from = 250, to = 260, text = "Stonescale Oil", crafts = 47, total = true, makes = 13423, keepAll = true, mats = { { 13422, 47, "Stonescale Eel" }, { 3372, 47, "Leaded Vial" } }, tip = "Keep what you make: a later step uses them." },
+        { from = 260, to = 265, text = "Elixir of Greater Intellect", crafts = 10, total = true, mats = { { 8839, 10, "Blindweed" }, { 3358, 10, "Khadgar's Whisker" }, { 8925, 10, "Crystal Vial" } }, tip = "Turns yellow at 250, so a few extra crafts may be needed." },
+        { from = 265, to = 300, text = "Elixir of Greater Defense", vendor = { A = { n = "Soolie Berryfizz", p = "Ironforge", m = 1455, x = 66.6, y = 54.9 }, H = { n = "Kor'geld", p = "Orgrimmar", m = 1454, x = 56.1, y = 34.1 } }, crafts = 44, total = true, mats = { { 13423, 88, "Stonescale Oil" }, { 8838, 44, "Sungrass" }, { 8925, 44, "Crystal Vial" } }, tip = "Turns yellow at 280, so a few extra crafts may be needed." },
     },
 }

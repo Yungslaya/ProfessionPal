@@ -299,7 +299,51 @@ function PP:BuildUI()
     f.zoneTip = Text(f, 14, C.gray); f.zoneTip:SetWidth(TEXTW - 16)
     f.tool = Text(f, 15, C.red); f.tool:SetWidth(TEXTW)
     f.tip = Text(f, 14, C.yellow); f.tip:SetWidth(TEXTW)
+    f.bonus = Text(f, 14, C.gray); f.bonus:SetWidth(TEXTW)
     f.learn = Text(f, 16, C.orange); f.learn:SetWidth(TEXTW)
+    -- gather first: materials your gathering profession can collect for this step
+    f.gatherHead = Text(f, 15, C.gold)
+    f.gatherLines, f.gatherMaps = {}, {}
+    for i = 1, 4 do
+        local fs = Text(f, 15, C.white); fs:SetWidth(TEXTW - 96)
+        f.gatherLines[i] = fs
+        local b = Button(f, "Map", 60, 22, function(self)
+            if self.row then PP:GatherOnMap(self.row)
+            elseif self.zoneStep and self.zoneName then PP:ShowZoneOnMap(self.zoneStep, self.zoneName) end
+        end)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(PP.T("Show on map"), 1, 1, 1)
+            GameTooltip:AddLine(PP.T("Opens the map on the best zone with every spot."), nil, nil, nil, true)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b:Hide()
+        f.gatherMaps[i] = b
+    end
+    -- Herbalism + Mining: the best zone for both
+    f.bothText = Text(f, 15, C.white); f.bothText:SetWidth(TEXTW - 96)
+    f.bothMap = Button(f, "Map", 60, 22, function(self)
+        local z = self.zone
+        if z and PP.ShowZoneOnMap then PP:ShowZoneOnMap({ text = "Mine and pick herbs", nodes = z.nodes }, z.name) end
+    end)
+    f.bothMap:Hide()
+    -- make first: bolts, bars and parts this step uses
+    f.prep = Text(f, 15, C.orange); f.prep:SetWidth(TEXTW)
+    -- where the route splits: the way you are on, and a button for the other ways
+    f.forkText = Text(f, 14, C.gray); f.forkText:SetWidth(TEXTW - 130)
+    f.forkBtn = Button(f, "Other way", 110, 24, function()
+        local def = PP.SelectedDef and PP:SelectedDef()
+        if def then PP:NextForkWay(def, PP:GetSkill(def)); PP:Refresh() end
+    end)
+    f.forkBtn:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(PP.T("Other way"), 1, 1, 1)
+        GameTooltip:AddLine(PP.T("Switch to another way through this part of the route."), nil, nil, nil, true)
+        GameTooltip:Show()
+    end)
+    f.forkBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    f.forkBtn:Hide()
     -- fishing: zone skill, catches to the next point, and the Fishing window (/prof fish)
     f.fishHead = Head(f, 16); f.fishHead:SetText("FISHING HELPER")
     f.fishLines = { Text(f, 15, C.white), Text(f, 15, C.gray) }
@@ -364,7 +408,8 @@ end
 local function HideAll(f)
     for _, k in ipairs({ "headIcon", "headName", "headSkill", "alert", "secNext", "stepIcon", "stepText",
                          "stepSub", "stepPanel", "stepAccent", "skillBar", "chanceLabel", "chanceValue", "whereHead", "zoneTip", "tool", "tip", "vendorHead", "vendor",
-                         "secTrain", "trainText", "gearHead", "gearNext", "gearBtn", "gearShopBtn", "learn", "guideLine", "fishHead", "fishBtn" }) do
+                         "secTrain", "trainText", "gearHead", "gearNext", "gearBtn", "gearShopBtn", "learn", "guideLine", "fishHead", "fishBtn",
+                         "prep", "forkText", "forkBtn", "bonus", "gatherHead", "bothText", "bothMap" }) do
         if f[k] then f[k]:Hide() end
     end
     for _, r in ipairs(f.gear or {}) do r:Hide() end
@@ -378,6 +423,8 @@ local function HideAll(f)
         r.count:SetWidth(150)
     end
     for _, z in ipairs(f.zones) do z:Hide() end
+    for _, fs in ipairs(f.gatherLines or {}) do fs:Hide() end
+    for _, b in ipairs(f.gatherMaps or {}) do b:Hide() end
     for _, b in ipairs(f.zoneMaps) do b:Hide() end
     f.stopRoute:Hide()
     for _, r in ipairs(f.trainers) do r:Hide() end
@@ -410,12 +457,16 @@ function PP:Refresh()
     for _, b in ipairs(f.tabs) do
         local s = self:GetSkill(b.def)
         b.skill = s
-        if self.db.showAll or s or b.def == def then shown[#shown + 1] = b else b:Hide() end
+        if b.def.class and select(2, PP.safe(UnitClass, "player")) ~= b.def.class then
+            b:Hide()   -- class skills (Lockpicking) only for that class
+        elseif self.db.showAll or s or b.def == def then shown[#shown + 1] = b else b:Hide() end
     end
     if #shown <= 1 and not self.db.showAll then
         -- nothing learned yet: show every profession so you can pick one
         shown = {}
-        for _, b in ipairs(f.tabs) do shown[#shown + 1] = b end
+        for _, b in ipairs(f.tabs) do
+            if not b.def.class or select(2, PP.safe(UnitClass, "player")) == b.def.class then shown[#shown + 1] = b end
+        end
     end
     for i, b in ipairs(shown) do
         local col, row = (i - 1) % 3, math.floor((i - 1) / 3)
@@ -466,6 +517,10 @@ function PP:Refresh()
     if skill and skill >= 300 then
         f.alert:SetText("All done! You are at 300.")
         SetColor(f.alert, C.green)
+        P:Put(f.alert, 20)
+    elseif skill and max and skill >= max and def.levelCap and max < 300 then
+        f.alert:SetText("Skill is capped at " .. max .. " (" .. def.levelCap .. " x your level). Level up to raise it.")
+        SetColor(f.alert, C.orange)
         P:Put(f.alert, 20)
     elseif skill and max and skill >= max then
         f.alert:SetText("Skill is stuck at " .. max .. ". Train now!")
@@ -550,6 +605,73 @@ function PP:Refresh()
             P:Put(f.learn, P:TextH(f.learn, 18), 24, 6)
         end
 
+        -- combined guide (when you have the gathering partner): first raise the gathering skill
+        -- if the next materials need more, else gather them, then craft
+        local plan = self:CombinedPlan(def, st, s)
+        if plan then
+            local g = plan.g
+            if plan.kind == "train" then
+                f.gatherHead:SetText("Step 1:  train " .. g.name .. ((plan.rank and plan.rank.name) and (" " .. plan.rank.name) or "")
+                    .. " - " .. table.concat(plan.names, ", ") .. " needs " .. g.name .. " " .. plan.need)
+                P:Put(f.gatherHead, P:TextH(f.gatherHead, 16), 24, 4)
+            elseif plan.kind == "catchup" then
+                f.gatherHead:SetText("Step 1:  raise " .. g.name .. " to " .. plan.need .. " (you have " .. plan.gskill .. ") for "
+                    .. table.concat(plan.names, ", "))
+                P:Put(f.gatherHead, P:TextH(f.gatherHead, 16), 24, 4)
+                local zones = plan.step and self:ZoneOptions(g, plan.step) or {}
+                for gi = 1, math.min(#f.gatherLines, #zones, 3) do
+                    local z, fs, b = zones[gi], f.gatherLines[gi], f.gatherMaps[gi]
+                    fs:SetText((gi == 1 and "" or "or  ") .. plan.step.text .. " in " .. z.name .. (z.here and "  - you are here" or ""))
+                    SetColor(fs, gi == 1 and C.white or C.gray)
+                    if self.ShowZoneOnMap and PP.ZONE_MAP[z.name] then
+                        b.row, b.zoneStep, b.zoneName = nil, plan.step, z.name
+                        b:ClearAllPoints(); b:SetPoint("TOPRIGHT", f, "TOPRIGHT", -24, P.y + 3); b:Show()
+                    end
+                    P:Put(fs, math.max(P:TextH(fs, 16), 19), 36, 4)
+                end
+            else
+                f.gatherHead:SetText("Step 1:  gather (" .. g.name .. "), then craft:")
+                P:Put(f.gatherHead, 16, 24, 4)
+                for gi = 1, math.min(#f.gatherLines, #plan.rows) do
+                    local row, fs, b = plan.rows[gi], f.gatherLines[gi], f.gatherMaps[gi]
+                    fs:SetText(self:GatherLine(row, g))
+                    SetColor(fs, C.white)
+                    if row.zone and row.item then
+                        b.row, b.zoneStep, b.zoneName = row, nil, nil
+                        b:ClearAllPoints(); b:SetPoint("TOPRIGHT", f, "TOPRIGHT", -24, P.y + 3); b:Show()
+                    end
+                    P:Put(fs, math.max(P:TextH(fs, 16), 19), 36, 4)
+                end
+            end
+            P.y = P.y - 4
+        end
+
+        -- Herbalism + Mining: one zone for both
+        if (def.key == "mining" or def.key == "herbalism") and self.BothGatherZone and self:PairOn() then
+            local z = self:BothGatherZone()
+            if z then
+                f.bothText:SetText("Both together:  " .. z.place .. ", " .. z.name .. "  -  " .. z.what
+                    .. (z.safe and "" or ("  (monsters about level " .. z.level .. ")")))
+                f.bothMap.zone = z
+                f.bothMap:ClearAllPoints(); f.bothMap:SetPoint("TOPRIGHT", f, "TOPRIGHT", -24, P.y + 3); f.bothMap:Show()
+                P:Put(f.bothText, math.max(P:TextH(f.bothText, 16), 19), 24, 4)
+            end
+        end
+
+        -- what your paired craft needs next (in the gathering or Tailoring window)
+        if self.PartnerNeeds and self:PairOn() then
+            local cdef, rows = self:PartnerNeeds(def)
+            if cdef then
+                local parts = {}
+                for k = 1, math.min(4, #rows) do
+                    local r = rows[k]
+                    parts[#parts + 1] = r.n .. " " .. r.name .. (r.de and (" (disenchant about " .. r.de.pieces .. " " .. r.de.name .. ")") or "")
+                end
+                f.gatherHead:SetText("Your " .. cdef.name .. " needs next:  " .. table.concat(parts, ", "))
+                P:Put(f.gatherHead, P:TextH(f.gatherHead, 16), 24, 4)
+            end
+        end
+
         -- materials you need, or the veins you mine
         local i = 0
         if st.nodes then
@@ -582,6 +704,35 @@ function PP:Refresh()
             end
         end
         P.y = P.y - 4
+
+        -- on the gathering-partner route (Cooking with Fishing): say so
+        if def.pairSteps and not self:UsingAlt(def, s) and self:PairOn() and self:PairFor(def) then
+            f.forkText:SetText("Route: " .. def.pairSteps.label .. " (Settings > Gather materials yourself)")
+            P:Put(f.forkText, P:TextH(f.forkText, 15), 24, 6)
+        end
+
+        -- make first (bolts, bars, parts), counting what is already in your bags
+        local prep = self:PrepNow(st, s)
+        if #prep > 0 then
+            local parts = {}
+            for _, row in ipairs(prep) do parts[#parts + 1] = row.n .. " " .. row.text .. " (have " .. row.have .. ")" end
+            f.prep:SetText("Make first:  " .. table.concat(parts, ", "))
+            P:Put(f.prep, P:TextH(f.prep, 16), 24, 6)
+        end
+
+        -- where the route splits: say which way you are on
+        local onPair = def.pairSteps and not self:UsingAlt(def, s) and self:PairOn() and self:PairFor(def)
+        local fk = skill and not onPair and self:ForkAt(def, skill)
+        if fk and #fk.ways > 1 then
+            local i, picked = self:ForkWayIndex(def, fk)
+            local way = fk.ways[i]
+            f.forkText:SetText("Way " .. i .. " of " .. #fk.ways .. ": " .. way.name .. (way.why and ("  -  " .. way.why) or "")
+                .. (picked and "" or "  (picked for you)"))
+            f.forkBtn:ClearAllPoints()
+            f.forkBtn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -24, P.y + 2)
+            f.forkBtn:Show()
+            P:Put(f.forkText, math.max(P:TextH(f.forkText, 15), 24), 24, 6)
+        end
 
         -- where to go (gathering). Two formats: zone keys (Mining) or { name, tip } lists.
         local list = (st.zones or st.zoneList) and self:ZoneOptions(def, st) or {}
@@ -618,9 +769,12 @@ function PP:Refresh()
         end
 
         -- plans vendor
-        if st.vendor then
+        local vend = self:StepVendor(def, st)
+        if vend then
             P:Put(f.vendorHead, 16, 24, 2)
-            f.vendor:SetWho(st.vendor)
+            local who = vend
+            if not who.n then who = (self:Faction() == "Alliance") and (who.A or who.H) or (who.H or who.A) end
+            f.vendor:SetWho(who)
             P:Put(f.vendor, 42, 36, 4)
         end
 
@@ -633,6 +787,11 @@ function PP:Refresh()
         if st.tip then
             f.tip:SetText(st.tip)
             P:Put(f.tip, P:TextH(f.tip, 15), 24, 8)
+        end
+        -- gear and buffs that add skill (gathering)
+        if def.bonus then
+            f.bonus:SetText("Skill bonus:  " .. def.bonus)
+            P:Put(f.bonus, P:TextH(f.bonus, 15), 24, 8)
         end
     end
 
@@ -1223,6 +1382,14 @@ function PP:BuildSettings()
     local s=CreateFrame("Frame",nil,scroll);s:SetWidth(460);scroll:SetScrollChild(s)
     local y = -10
     s.checks = {};outer.checks=s.checks
+    do
+        local c = Check(s, "Gather materials yourself (Herbalism, Mining or Skinning with your craft)",
+            function() return PP.db.gatherMats ~= false end,
+            function(v) PP.db.gatherMats = v and true or false end)
+        c:SetPoint("TOPLEFT", s, "TOPLEFT", 24, y)
+        y = y - 44
+        s.checks[#s.checks + 1] = c
+    end
     for _, def in ipairs(self.professions) do
         if def.altSteps then
             local key = def.key

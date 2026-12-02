@@ -101,6 +101,7 @@ local Z = {
 
 PP:AddProfession{
     key = "mining",
+    bonus = "Enchant Gloves - Mining (+2) or Advanced Mining (+5), Goblin Mining Helmet (+5, needs Engineering 205), Twilight Mine Light (+4, quest A Miner Problem in the Riverglades), Miner's Cape (+2, Miner Johnson in The Deadmines). With +5 you can mine Iron from 120.",
     name = "Mining",
     skillLine = 186,
     icon = "Interface\\Icons\\Trade_Mining",

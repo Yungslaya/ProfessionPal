@@ -14,7 +14,9 @@ ProfessionPal reads your skill and your bags and tells you the one thing to do n
 
 ## At a glance
 
-- All 12 professions, skill 1 to 300, built for WoW Forever
+- All 12 professions, skill 1 to 300, built for WoW Forever, plus Lockpicking for Rogues
+- Gather and craft together: Herbalism, Mining, Skinning or Fishing with your craft, Enchanting with Tailoring, and Herbalism with Mining
+- Makes bolts and bars right before you need them, and offers another way when plans are missing
 - One line tells you what to make or gather next
 - Skill-up chance for the step, with a bar showing orange, yellow, green and gray
 - Farm Planner: every ore, herb and leather spot, with one loop to ride
@@ -82,6 +84,7 @@ Four free addons with one shared look. Use one, or all four.
 
 ## What's new
 
+- **2.0.0:** New crafting routes, bolts and bars made just before you need them, another way when plans are missing, gathering and crafting together (Herbalism, Mining, Skinning, Fishing; Enchanting with Tailoring; Herbalism with Mining), safer farm spots and Lockpicking for Rogues. Type `/reload` after updating.
 - **1.9.1:** Mount Hyjal ore and herbs and Poor Copper Veins show in the Farm Planner. Type `/reload` after updating.
 - **1.9.0:** More map dots (Felwood, Barrens, Blasted Lands, Mount Hyjal), Cooking and Fishing book pins, Rugged Armor Kit for Leatherworking, and plans that show the reputation they need.
 - **1.8.0:** Rest button at campfires and sleeping bags, a bite-timing bar and quiet sound for fishing, and fixed Stormwind trainer pins, boats and zones for Forever. Fully restart WoW after updating.

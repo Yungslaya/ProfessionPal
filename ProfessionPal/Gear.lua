@@ -166,9 +166,10 @@ PP.GearCharKey = CharKey   -- for the tests
 
 -- Remember the recipes you know (read when your profession window is open)
 function PP:ScanKnownRecipes()
-    if not (self.db and C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs) then return end
+    local listIDs = C_TradeSkillUI and (C_TradeSkillUI.GetAllRecipeIDs or C_TradeSkillUI.GetFilteredRecipeIDs)
+    if not (self.db and listIDs) then return end
     if safe(C_TradeSkillUI.IsTradeSkillLinked) or safe(C_TradeSkillUI.IsTradeSkillGuild) then return end
-    local ids = safe(C_TradeSkillUI.GetAllRecipeIDs)
+    local ids = safe(listIDs)
     if type(ids) ~= "table" or #ids == 0 then return end
     self.db.known = self.db.known or {}
     local key = CharKey()
@@ -336,7 +337,7 @@ function PP:CraftGear(it, amount)
         current.professionID == def.skillLine or current.skillLineID == def.skillLine)
     if id and ProfessionOpen() and not correctWindow then
         -- Forever can report a different profession ID for the active recipe list.
-        local activeRecipes = safe(ui.GetAllRecipeIDs)
+        local activeRecipes = safe(ui.GetAllRecipeIDs or ui.GetFilteredRecipeIDs)
         if type(activeRecipes) == "table" then
             for _, activeID in ipairs(activeRecipes) do
                 if activeID == id then correctWindow = true; break end
@@ -490,7 +491,9 @@ end
 
 local function KnowsSpec(spec)
     if not spec or spec == 0 then return true end
-    return (IsPlayerSpell and safe(IsPlayerSpell, spec)) and true or false
+    if IsPlayerSpell and safe(IsPlayerSpell, spec) then return true end
+    if C_SpellBook and C_SpellBook.IsSpellKnown and safe(C_SpellBook.IsSpellKnown, spec) then return true end
+    return false
 end
 
 -- Score of what you wear in that equipped slot (nil if the game won't tell us)
