@@ -74,7 +74,8 @@ PP:AddLocale("zhCN", {
     ["ProfessionPal Settings"] = "ProfessionPal 设置",
     ["ON-SCREEN TRACKER"] = "屏幕追踪器",
     ["GATHERING HUD"] = "采集HUD",
-    ["AUTO-LEARN AT TRAINER"] = "在训练师处自动学习",
+    ["AT THE TRAINER"] = "在训练师处",
+    ["Mark recipes my plan needs"] = "标记我的计划所需配方",
     ["IMPORT A GUIDE"] = "导入指南",
     ["Show the tracker"] = "显示追踪器",
     ["Lock the tracker"] = "锁定追踪器",
@@ -191,5 +192,6 @@ PP:AddLocale("zhCN", {
     { "^Coming up: (.+)$", "接下来：%1" },
     { "^Next: (.+)$", "下一步：%1" },
     { "^Learning bite times: (%d+) / (%d+)$", "学习咬钩时间：%1 / %2" },
+    { "^ProfessionPal: needed for your plan %(step (%d+)%)$", "ProfessionPal：你的计划需要（第 %1 步）" },
     { "^Bite in about (%d+) s$", "约 %1 秒后咬钩" },
 })

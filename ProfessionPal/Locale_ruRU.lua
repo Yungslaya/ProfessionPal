@@ -74,7 +74,8 @@ PP:AddLocale("ruRU", {
     ["ProfessionPal Settings"] = "Настройки ProfessionPal",
     ["ON-SCREEN TRACKER"] = "ТРЕКЕР НА ЭКРАНЕ",
     ["GATHERING HUD"] = "HUD СБОРА",
-    ["AUTO-LEARN AT TRAINER"] = "АВТООБУЧЕНИЕ У УЧИТЕЛЯ",
+    ["AT THE TRAINER"] = "У УЧИТЕЛЯ",
+    ["Mark recipes my plan needs"] = "Отмечать рецепты для моего плана",
     ["IMPORT A GUIDE"] = "ИМПОРТ РУКОВОДСТВА",
     ["Show the tracker"] = "Показывать трекер",
     ["Lock the tracker"] = "Закрепить трекер",
@@ -191,5 +192,6 @@ PP:AddLocale("ruRU", {
     { "^Coming up: (.+)$", "Далее: %1" },
     { "^Next: (.+)$", "Далее: %1" },
     { "^Learning bite times: (%d+) / (%d+)$", "Учу время поклёвки: %1 / %2" },
+    { "^ProfessionPal: needed for your plan %(step (%d+)%)$", "ProfessionPal: нужно для вашего плана (шаг %1)" },
     { "^Bite in about (%d+) s$", "Поклёвка примерно через %1 с" },
 })

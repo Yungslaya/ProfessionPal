@@ -1414,7 +1414,8 @@ function PP:BuildSettings()
                 elseif field=="hudRotate" and PP.GatherHUDOn and PP:GatherHUDOn() then PP:SetGatherHUD(false); PP:SetGatherHUD(true)
                 elseif field=="minimapButton" and PP.MinimapButtonUpdate then PP:MinimapButtonUpdate()
                 elseif field:sub(1,4)=="fish" and PP.FishingSync then PP:FishingSync()
-                elseif field=="campButton" and PP.CampSync then PP:CampSync() end
+                elseif field=="campButton" and PP.CampSync then PP:CampSync()
+                elseif field=="trainerMarks" and PP.TrainerMarksRefresh then PP:TrainerMarksRefresh() end
             end)
         c:SetPoint("TOPLEFT", s, "TOPLEFT", 24, y)
         y = y - 40
@@ -1505,8 +1506,9 @@ function PP:BuildSettings()
     -- auto-learn at the trainer (off by default) + spending limit
     local thead = Text(s, 16, C.gold)
     thead:SetPoint("TOPLEFT", s, "TOPLEFT", 24, y - 8)
-    thead:SetText("AUTO-LEARN AT TRAINER")
+    thead:SetText("AT THE TRAINER")
     y = y - 34
+    AddCheck("Mark recipes my plan needs", "trainerMarks")
     AddCheck("Learn what the guide needs (spends gold)", "autoLearn")
     local LIMITS = { 1, 5, 10, 25, 50, 100, 250, 500, 1000 }
     local limitText = Text(s, 16, C.white)

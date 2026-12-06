@@ -74,7 +74,8 @@ PP:AddLocale("deDE", {
     ["ProfessionPal Settings"] = "ProfessionPal-Einstellungen",
     ["ON-SCREEN TRACKER"] = "BILDSCHIRM-TRACKER",
     ["GATHERING HUD"] = "SAMMEL-HUD",
-    ["AUTO-LEARN AT TRAINER"] = "AUTOMATISCH BEIM LEHRER LERNEN",
+    ["AT THE TRAINER"] = "BEIM LEHRER",
+    ["Mark recipes my plan needs"] = "Rezepte für meinen Plan markieren",
     ["IMPORT A GUIDE"] = "GUIDE IMPORTIEREN",
     ["Show the tracker"] = "Tracker anzeigen",
     ["Lock the tracker"] = "Tracker sperren",
@@ -191,5 +192,6 @@ PP:AddLocale("deDE", {
     { "^Coming up: (.+)$", "Als Nächstes: %1" },
     { "^Next: (.+)$", "Weiter: %1" },
     { "^Learning bite times: (%d+) / (%d+)$", "Lerne Bisszeiten: %1 / %2" },
+    { "^ProfessionPal: needed for your plan %(step (%d+)%)$", "ProfessionPal: für deinen Plan nötig (Schritt %1)" },
     { "^Bite in about (%d+) s$", "Biss in etwa %1 s" },
 })

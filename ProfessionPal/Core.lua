@@ -185,6 +185,7 @@ local DEFAULTS = {
     role = "auto",         -- gear picks: auto / dps / tank / heal
     showAll = false,       -- show every profession tab, not only the ones you know
     gearHideHard = true,  -- gear picks: hide pieces that need Favor plans or rare materials
+    trainerMarks = true,   -- gold "PP" tag on trainer rows your plan needs (display only)
     autoLearn = false,     -- learn guide recipes when a trainer window is open (OFF by default)
     autoLearnMax = 10,     -- spending limit per trainer visit, in gold
     guides = {},           -- imported guides: [profession key] = { title, steps, kind }

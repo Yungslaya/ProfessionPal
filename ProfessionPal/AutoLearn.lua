@@ -4,7 +4,7 @@
     - recipes the guide uses, and trainer recipes for your gear picks
   It never spends more than your limit (Settings, gold per trainer visit).
   Same kind of thing as auto-repair addons: it only uses the open trainer window.
-  NOT VERIFIED in Forever: trainer API names (GetTrainerServiceInfo etc.).
+  Checked in Forever (Blizzard_TrainerUI): GetTrainerServiceInfo = name, type, icon, reqLevel, subText.
 ]]
 
 local _, PP = ...
@@ -81,7 +81,7 @@ local function Scan()
     local cap = (PP.db.autoLearnMax or 10) * 10000
     for i = 1, n do
         local info = pack(safe(GetTrainerServiceInfo, i))
-        local name, sub, typ = info[1], info[2], info[3]
+        local name, typ, sub = info[1], info[2], info[5]   -- Forever order: name, type, icon, reqLevel, subText
         if typ == "available" and type(name) == "string" then
             local key = name .. "|" .. tostring(sub)
             local lname = name:lower()

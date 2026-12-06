@@ -2,6 +2,13 @@
 
 Every released version, newest first.
 
+## 2.1.0 (2026-12-05)
+
+- **Trainer marks.** At a profession trainer, recipes your plan needs soon get a gold "PP" tag. Point at one to see which step needs it. Turn it off in Settings > At the trainer.
+- **Auto-learn works again.** If you turned on learning new ranks at the trainer, it now really learns them.
+
+Fully restart WoW after updating.
+
 ## 2.0.0 (2026-12-01)
 
 - **New crafting routes.** Alchemy, Blacksmithing, Cooking, Enchanting, Engineering, First Aid, Leatherworking and Tailoring take new, cheaper paths to 300.
