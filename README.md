@@ -84,6 +84,7 @@ Four free addons with one shared look. Use one, or all four.
 
 ## What's new
 
+- **2.1.1:** Version alerts only come from your group or guild, and odd messages are ignored. /reload after updating.
 - **2.1.0:** Recipes your plan needs get a gold "PP" tag at the profession trainer, and auto-learn now really learns new ranks. Fully restart WoW after updating.
 - **2.0.0:** New crafting routes, bolts and bars made just before you need them, another way when plans are missing, gathering and crafting together (Herbalism, Mining, Skinning, Fishing; Enchanting with Tailoring; Herbalism with Mining), safer farm spots and Lockpicking for Rogues. Type `/reload` after updating.
 - **1.9.1:** Mount Hyjal ore and herbs and Poor Copper Veins show in the Farm Planner. Type `/reload` after updating.

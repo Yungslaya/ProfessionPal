@@ -63,7 +63,9 @@ local function inCombat() return (InCombatLockdown and InCombatLockdown()) or fa
 local function popup(key, text)
     if inCombat() then state.pending[key] = text; return end
     local id = "NOTICE_" .. PREFIX .. "_" .. key
-    StaticPopupDialogs[id] = { text = text, button1 = OKAY or "Okay", timeout = 0, whileDead = true,
+    -- StaticPopup feeds .text into SetFormattedText, so escape any literal %.
+    local safeText = type(text) == "string" and text:gsub("%%", "%%%%") or ""
+    StaticPopupDialogs[id] = { text = safeText, button1 = OKAY or "Okay", timeout = 0, whileDead = true,
         hideOnEscape = true, preferredIndex = 3 }
     if StaticPopup_Show then StaticPopup_Show(id) end
 end
@@ -74,14 +76,42 @@ end
 
 -- ---------- 1. new version check ----------
 
-local function tellNewer(version)
-    if state.told[version] then return end
+local TRUSTED_CHANNELS = { GUILD = true, PARTY = true, RAID = true, INSTANCE_CHAT = true }
+
+local function validVersion(v)
+    return type(v) == "string" and v:match("^%d+%.%d+%.%d+$") ~= nil
+end
+
+local function sameName(a, b)
+    if type(a) ~= "string" or type(b) ~= "string" then return false end
+    a, b = a:lower(), b:lower()
+    if a == b then return true end
+    return a:match("^([^%-]+)") == b:match("^([^%-]+)")
+end
+
+local function trustedWhisper(sender)
+    if type(sender) ~= "string" or sender == "" then return false end
+    local short = sender:match("^([^%-]+)")
+    if UnitInParty and (UnitInParty(sender) or (short and UnitInParty(short))) then return true end
+    if UnitInRaid and (UnitInRaid(sender) or (short and UnitInRaid(short))) then return true end
+    if IsInGuild and IsInGuild() and GetNumGuildMembers and GetGuildRosterInfo then
+        local total = GetNumGuildMembers() or 0
+        for i = 1, total do
+            local name = GetGuildRosterInfo(i)
+            if sameName(name, sender) then return true end
+        end
+    end
+    return false
+end
+
+local function tellNewer(version, save)
+    if not validVersion(version) or state.told[version] then return end
     state.told[version] = true
     local n = store()
-    n.newest = version
+    if save ~= false then n.newest = version end
     say(version .. " is out (you have " .. tostring(mine) .. "). Update it in the CurseForge app.")
-    if n.popupFor ~= version then
-        n.popupFor = version
+    if n.popupFor ~= version and (not validVersion(n.popupFor) or newer(version, n.popupFor)) then
+        if save ~= false then n.popupFor = version end
         popup("update", NAME .. " " .. version .. " is out.\n\nYou have " .. tostring(mine) ..
             ".\nUpdate it in the CurseForge app.")
     end
@@ -104,13 +134,16 @@ local function announce()
 end
 
 local function heard(prefix, message, channel, sender)
-    prefix, message, sender = plain(prefix), plain(message), plain(sender)
+    prefix, message, channel, sender = plain(prefix), plain(message), plain(channel), plain(sender)
     if prefix ~= PREFIX or type(message) ~= "string" then return end
-    local version = message:match("^V:(.+)$")
+    local version = message:match("^V:(%d+%.%d+%.%d+)$")
     if not version or not mine then return end
+    local fromGroup = TRUSTED_CHANNELS[channel] == true
+    local fromWhisper = channel == "WHISPER" and trustedWhisper(sender)
+    if not (fromGroup or fromWhisper) then return end
     if newer(version, mine) then
-        tellNewer(version)
-    elseif newer(mine, version) and type(sender) == "string" and not state.replied[sender] then
+        tellNewer(version, fromGroup)
+    elseif fromGroup and newer(mine, version) and type(sender) == "string" and not state.replied[sender] then
         -- they are behind: tell them once, privately, so they get the notice too
         state.replied[sender] = true
         send("WHISPER", sender)
@@ -133,12 +166,12 @@ end
 -- "/prof news" opens it again. Shared ornate news window for the addon family.
 
 local NEWS = {
+    { v = "2.1.1", date = "2026-12-06", items = { { "Safer version alerts", "Only your group or guild can tell you a newer version is out, and odd messages are ignored." } }, notes = {  } },
     { v = "2.1.0", date = "2026-12-05", items = { { "Trainer marks", "At a profession trainer, recipes your plan needs soon get a gold \"PP\" tag. Point at one to see which step needs it. Turn it off in Settings > At the trainer." }, { "Auto-learn works again", "If you turned on learning new ranks at the trainer, it now really learns them." } }, notes = {  } },
     { v = "2.0.0", date = "2026-12-01", items = { { "New crafting routes", "Alchemy, Blacksmithing, Cooking, Enchanting, Engineering, First Aid, Leatherworking and Tailoring take new, cheaper paths to 300." }, { "Make first", "Bolts, bars and parts are made right before the step that uses them, not hundreds at once. The window and tracker say how many, counting what is already in your bags." }, { "Another way when plans are missing", "Where a step needs plans you may not have (Tailoring and Blacksmithing 270-300, Engineering 286-300), the guide picks a way you can do. Click |cffffd100Other way|r to switch." }, { "Gather and craft together", "With Herbalism, Mining or Skinning next to your craft, the guide plans both: if the next materials need more gathering skill, it first sends you to raise it (or train it), then lists what to gather and the best zone, then the craft. Mining turns bars into ore for you, and the gathering window shows what your craft needs next. Turn it off in Settings to buy everything instead." }, { "Cooking with Fishing", "If you fish, Cooking switches to a route of fish you catch yourself (Brilliant Smallfish, Longjaw, Catfish, Mithril Headed Trout, Redgill, Nightfin Soup). Each step names the water to fish, the skill it needs and how safe it is for your level, and pins a spot on the map. If your Fishing is too low, the guide sends you to raise it first. Nightfin Snapper is marked as night only." }, { "Enchanting with Tailoring", "If you tailor, the Enchanting steps say which green Tailoring piece to make and disenchant for the dust you need, and about how many. The Tailoring window shows what your Enchanting needs next." }, { "Herbalism and Mining together", "With both, their windows show the place to gather for the stretch your skills are in: which herbs and ore, the zone and area, open to your faction and safe for your level, with a Map button for both." }, { "Safer farm spots", "The Farm Planner puts zones whose monsters are two or more levels above you last, and says so." }, { "Skill bonuses", "Mining, Herbalism and Skinning list the gear and buffs that add skill." }, { "Lockpicking for Rogues", "Where to pick boxes from 1 to 300, and why the skill stops at five times your level." }, { "Recipe sellers", "Recipe steps show the seller for your faction. World-drop recipes say to check the Auction House." }, { "Cooking without fishing", "The old meat route is still there: Settings > Meat route." } }, notes = {  } },
     { v = "1.9.1", date = "2026-11-30", items = { { "Mount Hyjal in the Farm Planner", "Heavy Thorium Ore, Demonsage and Marefoil now show up, with Mount Hyjal as the place to farm them." }, { "Poor Copper Veins count", "They give Copper Ore, so the Farm Planner, map spots and bag counter now include them." } }, notes = {  } },
     { v = "1.9.0", date = "2026-11-30", items = { { "More map dots", "Felwood herbs and ore, Barrens herbs, Blasted Lands veins, Poor Copper Veins in the starting zones, and Heavy Thorium, Demonsage and Marefoil on Mount Hyjal now show on the map." }, { "Book and quest pins", "At skill 125 and 225, Cooking and Fishing now pin the Expert book seller and the Artisan quest giver." }, { "Leatherworking 225-230 is Rugged Armor Kit", "Cheaper, and only needs Rugged Leather. The helm step also tells you to make the Cured Rugged Hides first." }, { "Fewer surprises in crafting", "Tailoring tells you to learn Bolt of Runecloth at 225. Engineering tells you which bomb parts to make first." }, { "Plans show the reputation they need", "Gear lists and tooltips now say Friendly or Honored next to the Favor cost." }, { "Find window fixed", "It has the normal frame, and the Map button goes to the spot you saw, even if you moved." }, { "Zone levels and Felwood farming", "Zone levels match Forever, and the Farm Planner can send you to Felwood for Gromsblood." }, { "More translated text", "Settings and the Find window now show in German, French, Spanish, Russian and Chinese." }, { "Lighter on your game", "Fishing no longer runs its checks when you are not holding a pole." } }, notes = {  } },
     { v = "1.8.0", date = "2026-11-29", items = { { "Rest button at campfires", "Sit at a campfire and a big button counts down the minute. It turns green when your camp buffs are in; click it to stand up." }, { "Sleeping bag too", "When your Cozy Sleeping Bag is ready, the button puts it down with one click. It also shows when someone in your group puts one down by you. It counts your Well-Rested stacks and turns green at 3." }, { "Yours to set", "Drag the button anywhere. Settings > Camp changes its size or turns it off. |cffffffff/prof camp|r does the same." }, { "Bite-timing bar", "While your line is out, the fishing sign shows a bar. It learns from your own catches when fish usually bite and turns green with |cffffd100WATCH FOR THE SPLASH!|r at that time. WoW never tells addons about a bite, so watch and listen for the splash, then press your key." }, { "Hear the splash", "Music and background sound turn off while your pole is on, and come back when you take it off. Turn it off in Settings > Fishing." }, { "Bobber hint fixed", "The sign said the bobber was too far on every cast. Now it only says so when your key really can't reach it." }, { "Stormwind trainer pins fixed", "Alchemy, Blacksmithing, Engineering, Cooking and Fishing trainers in Stormwind now point to the right spot." }, { "Boats and zones for Forever", "Travel times know the one-way Menethil boat, the Riverglades boat and the Zephras Isle airships. Mount Hyjal and Shen'dralas are on the list, with new zone levels." }, { "Tracker stays out of fights", "When it hides in combat, clicks there no longer open the guide." }, { "Minimap rotation comes back", "A reload during a fight with the Gathering HUD on no longer leaves your minimap spinning." }, { "Known recipes kept", "Gear picks remember your recipes even when the game forgets your realm name." }, { "Smaller fixes", "Shared Mining guides keep their zones, staves count spell power, Guide size also sizes the gear windows, and the rest button is steadier." } }, notes = {  } },
-    { v = "1.7.0", date = "2026-11-28", items = { { "Fishing helper", "With your pole on, press Space to cast, Space again on the splash to reel in. If your pole has no lure, the first press puts your best lure on. It never fishes by itself: one press, one action." }, { "Space goes back to normal", "Space is only the fishing key while your pole is on and you stand still. Moving, mounting, a fight or taking the pole off gives it back." }, { "Fishing window", "|cffffffff/prof fish|r shows your skill, the skill this zone needs, about how many catches to your next point, and what you caught here. Buttons put your best pole and fishing gear on, and your weapons back." }, { "Pick your key", "Settings > Fishing changes the key, the lure step, auto loot and a louder splash sound. Double right-click to cast is there too (off by default)." }, { "Wider buttons", "The buttons under the profession guide fit their words better." } }, notes = {  } },
 }                 -- { { v = "1.2.5", date = "...", items = { "..." }, notes = { "..." } }, ... } newest first
 local ICON = "Interface\\Icons\\Trade_Mining"
 local SLASH_KEY, SLASH = "PROFESSIONPAL", "/prof"
@@ -445,7 +478,7 @@ f:SetScript("OnEvent", function(_, event, a, b, c, d)
         if chat.RegisterAddonMessagePrefix then pcall(chat.RegisterAddonMessagePrefix, PREFIX) end
     elseif event == "PLAYER_LOGIN" then
         local n = store()
-        if n.newest and newer(n.newest, mine) then
+        if validVersion(n.newest) and newer(n.newest, mine) then
             if C_Timer then C_Timer.After(12, function() tellNewer(n.newest) end) end
         else
             n.newest = nil

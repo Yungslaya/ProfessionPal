@@ -2,6 +2,12 @@
 
 Every released version, newest first.
 
+## 2.1.1 (2026-12-06)
+
+- **Safer version alerts.** Only your group or guild can tell you a newer version is out, and odd messages are ignored.
+
+Type `/reload` after updating.
+
 ## 2.1.0 (2026-12-05)
 
 - **Trainer marks.** At a profession trainer, recipes your plan needs soon get a gold "PP" tag. Point at one to see which step needs it. Turn it off in Settings > At the trainer.
