@@ -419,12 +419,7 @@ function PP:SetGuideTarget(target)
     self.db.guideTarget = target
     target.paused, target.noRoad, recovery = nil, nil, nil
     navigate(target, false)
-    if WorldMapFrame then
-        if not WorldMapFrame:IsShown() then
-            if ToggleWorldMap then pcall(ToggleWorldMap) else pcall(WorldMapFrame.Show, WorldMapFrame) end
-        end
-        if WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, target.m) end
-    end
+    self:OpenMapAt(target.m)
     if hook() then redraw() end
     return true
 end

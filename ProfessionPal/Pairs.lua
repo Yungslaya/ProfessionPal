@@ -330,6 +330,7 @@ function PP:PinFishSpot(z, title)
     if not (z and z.map and z.x and self.Pin) then return false end
     local where = (z.near and z.near ~= "") and (z.water .. " - " .. z.near) or z.water
     self:Pin({ n = title or ("Fish: " .. z.water), p = where .. ", " .. z.zone, m = z.map, x = z.x, y = z.y })
+    if self.OpenMapAt then self:OpenMapAt(z.map) end
     if self.Print then self:Print("Stand on the bank at the pin and cast into " .. z.water .. ".") end
     return true
 end

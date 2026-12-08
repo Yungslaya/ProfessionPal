@@ -2,6 +2,12 @@
 
 Every released version, newest first.
 
+## 2.1.3 (2026-12-07)
+
+- **Map opens on fish spots.** The Map button on a fish, the tracker's "Fish at" line and the Fishing guide's Map buttons now open the world map on the spot, not just set a pin.
+
+Type `/reload` after updating.
+
 ## 2.1.2 (2026-12-07)
 
 - **Fish spots on the bank.** Every fish now has checked spots on a lake, river or shore bank, with the water named. The Map button pins the bank, not a cliff or the zone middle.

@@ -154,6 +154,16 @@ function PP:Pin(t)
     end
 end
 
+-- Open the world map on a map id (out of combat only; display only)
+function PP:OpenMapAt(m)
+    if not WorldMapFrame or (self.InCombat and self:InCombat()) then return false end
+    if not WorldMapFrame:IsShown() then
+        if ToggleWorldMap then pcall(ToggleWorldMap) else pcall(WorldMapFrame.Show, WorldMapFrame) end
+    end
+    if m and WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, m) end
+    return WorldMapFrame:IsShown()
+end
+
 function PP:TomTom(t)
     if not (TomTom and TomTom.AddWaypoint and t and t.m) then return end
     pcall(TomTom.AddWaypoint, TomTom, t.m, t.x / 100, t.y / 100, { title = t.n, from = "ProfessionPal" })
