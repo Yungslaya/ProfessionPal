@@ -106,6 +106,20 @@ function PP:BuildTracker()
         t.rows[i] = r
     end
     t.zone = Text(t, 14, C.white); t.zone:SetWidth(TW - 24)
+    -- Cooking + Fishing: where to catch the fish this step needs (click = pin the bank on the map)
+    t.fishAt = CreateFrame("Button", nil, t)
+    t.fishAt:SetSize(TW - 24, 18)
+    t.fishAt.text = Text(t.fishAt, 14, C.yellow); t.fishAt.text:SetWidth(TW - 24)
+    t.fishAt.text:SetPoint("TOPLEFT", t.fishAt, "TOPLEFT", 0, 0)
+    t.fishAt:SetScript("OnClick", function(self) if self.row then PP:GatherOnMap(self.row) end end)
+    t.fishAt:SetScript("OnEnter", function(self)
+        if not GameTooltip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(PP.T("Click: pin the fishing spot"), 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    t.fishAt:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+    t.fishAt:Hide()
     t.train = Text(t, 15, C.orange); t.train:SetWidth(TW - 24)
     t.gearLine = Text(t, 14, C.green); t.gearLine:SetWidth(TW - 24)
     t.fish = { Text(t, 14, C.white), Text(t, 14, C.gray) }   -- fishing: zone skill, catches to the next point
@@ -181,7 +195,7 @@ function PP:RefreshTracker()
         return
     end
     t:Show()
-    for _, k in ipairs({ "step", "sub", "zone", "train", "gearLine" }) do t[k]:Hide() end
+    for _, k in ipairs({ "step", "sub", "zone", "train", "gearLine", "fishAt" }) do t[k]:Hide() end
     for _, r in ipairs(t.rows) do r:Hide() end
     for _, b in ipairs(t.btns) do b:Hide() end
     for _, fs in ipairs(t.fish) do fs:Hide() end
@@ -223,6 +237,19 @@ function PP:RefreshTracker()
                     r.count:SetText(have .. "/" .. need)
                     r.count:SetTextColor(unpack(have >= need and C.green or C.red))
                     y = Put(t, r, 28, y)
+                end
+            end
+            -- the fish for this step: where to catch them (shown even when a recipe still has to be bought)
+            if st.mats and self.CombinedPlan and self.GatherLine then
+                local plan = self:CombinedPlan(def, st, skill or 1)
+                for _, row in ipairs(plan and plan.kind == "gather" and plan.rows or {}) do
+                    if row.fish and row.zone then
+                        local where = (row.zone.water and row.zone.water ~= row.zone.name) and (row.zone.water .. ", " .. row.zone.name) or row.zone.name
+                        t.fishAt.text:SetText("Fish at: " .. where .. (row.night and " (night)" or ""))
+                        t.fishAt.row = row
+                        y = Put(t, t.fishAt, math.max(H(t.fishAt.text, 16), 18) + 2, y)
+                        break
+                    end
                 end
             end
             local z = (st.zones or st.zoneList) and self:ZoneOptions(def, st)[1]

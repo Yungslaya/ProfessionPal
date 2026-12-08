@@ -150,6 +150,7 @@ function PP:GatherLine(row, g)
             return t .. "  (Fishing " .. row.skill .. ": buy them or level Fishing first)"
         end
         local where = row.zone.water and row.zone.water ~= row.zone.name and (row.zone.water .. ", " .. row.zone.name) or row.zone.name
+        if row.zone.near and row.zone.near ~= "" then where = where .. " (" .. row.zone.near .. ")" end
         return t .. "  -  fish at " .. where .. (row.miss and " (some get away: use a lure)" or "")
             .. (row.careful and (" (monsters about level " .. row.careful .. ")") or "") .. (row.night and ", at night" or "")
     end
@@ -165,10 +166,10 @@ end
 -- Open the map on the material's best zone with its spots
 function PP:GatherOnMap(row)
     if row and row.fish and row.zone then
-        -- a spot to stand: pin it (not in zones whose map changed in Forever), else open the zone
+        -- a checked spot to stand on: pin it, else open the zone
         local z = row.zone
-        if z.x and z.map ~= 1453 and z.map ~= 2521 and self.Pin then
-            return self:Pin({ n = "Fish: " .. row.name, p = (z.water or z.name) .. ", " .. z.name, m = z.map, x = z.x, y = z.y })
+        if z.x and z.map then
+            return self:PinFishSpot({ zone = z.name, water = z.water or z.name, near = z.near, map = z.map, x = z.x, y = z.y }, "Fish: " .. row.name)
         end
         if self.ShowZoneOnMap then return self:ShowZoneOnMap({ text = "Fish for " .. row.name, nodes = {} }, z.name) end
     end
@@ -245,7 +246,18 @@ function PP:SpotForMe(only)
 end
 
 -- Where to catch a fish: a spot your Fishing loses no fish at (with the lure), safe for your level,
--- closest first; else one where some get away (up to 95 points short); else none: raise Fishing.
+-- then the quickest: travel time plus the casts it takes at that spot's catch rate.
+-- Else one where some get away (up to 95 points short); else none: raise Fishing.
+local CAST_SECONDS = 15
+local CITY_MAP = { ["Stormwind City"] = 1453, ["Orgrimmar"] = 1454, ["Ironforge"] = 1455,
+                   ["Thunder Bluff"] = 1456, ["Darnassus"] = 1457, ["Undercity"] = 1458 }
+
+local function spotLevel(self, sp, map)
+    if sp[4] then return sp[4] end
+    local lv = self.ZONE_LEVEL and self.ZONE_LEVEL[map]
+    return lv and lv[1] or 1
+end
+
 function PP:FishRow(id, n, fskill)
     local src = self.FISH_SOURCES[id]
     local D = self.FishData or {}
@@ -254,27 +266,23 @@ function PP:FishRow(id, n, fskill)
     local spots = {}
     for _, sp in ipairs(src.spots or {}) do
         if self:SpotForMe(sp[5]) then
-            spots[#spots + 1] = { zone = sp[1], water = sp[2], need = sp[3], level = sp[4], x = sp[6], y = sp[7] }
+            local map = sp.map or self.ZONE_MAP[sp[1]] or CITY_MAP[sp[1]]
+            spots[#spots + 1] = { zone = sp[1], water = sp[2], need = sp[3], level = spotLevel(self, sp, map), x = sp[6], y = sp[7],
+                map = map, near = sp.near, rate = sp.rate }
         end
-    end
-    -- fish with only a zone list (no recorded spots yet): the Fishing helper's zone numbers
-    for _, name in ipairs(src.zones or {}) do
-        local z = D.zones and D.zones[name]
-        spots[#spots + 1] = { zone = name, need = z and z.need or 300, level = (self.ZONE_LEVEL and self.ZONE_MAP[name]
-            and self.ZONE_LEVEL[self.ZONE_MAP[name]] and self.ZONE_LEVEL[self.ZONE_MAP[name]][1]) or 1 }
     end
     local best, lowest
     for _, sp in ipairs(spots) do
-        local map = self.ZONE_MAP[sp.zone]
+        local map = sp.map
         if map and not (self.EnemyHome and self:EnemyHome(map)) then
-            sp.map = map
             sp.away = self:TravelTime(map, sp.x or 50, sp.y or 50) or 1e9
             sp.full = fskill >= sp.need
             sp.ok = sp.full or fskill >= sp.need - window
             sp.safe = sp.level <= lvl + 1
             if sp.ok then
-                -- rank: no misses first, then safe, then closest
-                local score = (sp.full and 0 or 2e9) + (sp.safe and 0 or 1e9) + sp.away
+                -- rank: no misses first, then safe, then the least time (travel + casts at this catch rate)
+                local casts = (n or 1) * 100 / math.max(1, sp.rate or 50)
+                local score = (sp.full and 0 or 2e9) + (sp.safe and 0 or 1e9) + sp.away + casts * CAST_SECONDS
                 if not best or score < best.score then sp.score = score; best = sp end
             end
             if not lowest or sp.need < lowest then lowest = sp.need end
@@ -282,7 +290,7 @@ function PP:FishRow(id, n, fskill)
     end
     local row = { id = id, name = src.name, n = n, fish = true, night = src.night, can = best ~= nil }
     if best then
-        row.zone = { map = best.map, name = best.zone, water = best.water, x = best.x, y = best.y }
+        row.zone = { map = best.map, name = best.zone, water = best.water, x = best.x, y = best.y, near = best.near, rate = best.rate }
         row.miss = not best.full
         row.careful = not best.safe and best.level
         row.skill = best.need
@@ -290,6 +298,46 @@ function PP:FishRow(id, n, fskill)
         row.skill = math.max(1, (lowest or 300) - window)
     end
     return row
+end
+
+-- The best checked fishing spot in a zone for you (Fishing guide "Map" buttons).
+-- hint: the guide's tip text; a spot whose water or stand note is named in it wins.
+function PP:FishSpotIn(zoneName, hint)
+    local best, bestScore
+    local low = hint and hint:lower() or ""
+    for _, src in pairs(self.FISH_SOURCES or {}) do
+        for _, sp in ipairs(src.spots or {}) do
+            if sp[1] == zoneName and self:SpotForMe(sp[5]) then
+                local score = sp.rate or 0
+                local w, nr = sp[2]:lower(), (sp.near or ""):lower()
+                if low ~= "" and (low:find(w, 1, true) or (nr ~= "" and low:find(nr, 1, true))) then score = score + 1000 end
+                for word in (sp[2] .. " " .. (sp.near or "")):gmatch("[%a']+") do
+                    if #word >= 5 and low:find(word:lower(), 1, true) then score = score + 100 end
+                end
+                if not bestScore or score > bestScore then
+                    bestScore = score
+                    best = { zone = sp[1], water = sp[2], near = sp.near, x = sp[6], y = sp[7],
+                             map = sp.map or self.ZONE_MAP[sp[1]] or CITY_MAP[sp[1]] }
+                end
+            end
+        end
+    end
+    return best
+end
+
+-- Pin a fishing spot: the bank to stand on, and say what water to cast into
+function PP:PinFishSpot(z, title)
+    if not (z and z.map and z.x and self.Pin) then return false end
+    local where = (z.near and z.near ~= "") and (z.water .. " - " .. z.near) or z.water
+    self:Pin({ n = title or ("Fish: " .. z.water), p = where .. ", " .. z.zone, m = z.map, x = z.x, y = z.y })
+    if self.Print then self:Print("Stand on the bank at the pin and cast into " .. z.water .. ".") end
+    return true
+end
+
+function PP:ShowFishSpot(zoneName, hint)
+    local z = self:FishSpotIn(zoneName, hint)
+    if z then return self:PinFishSpot(z, "Fish here") end
+    return self.ShowZoneOnMap and self:ShowZoneOnMap({ nodes = {} }, zoneName)
 end
 
 -- ---------- Enchanting + Tailoring ----------

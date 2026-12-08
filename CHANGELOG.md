@@ -2,6 +2,14 @@
 
 Every released version, newest first.
 
+## 2.1.2 (2026-12-07)
+
+- **Fish spots on the bank.** Every fish now has checked spots on a lake, river or shore bank, with the water named. The Map button pins the bank, not a cliff or the zone middle.
+- **Fish at line.** The tracker shows where to fish next ("Fish at: water, zone"). Click it to pin the spot.
+- **Fishing guide pins.** The Fishing guide's Map buttons pin the bank of the named water and say what to cast into.
+
+Type `/reload` after updating.
+
 ## 2.1.1 (2026-12-06)
 
 - **Safer version alerts.** Only your group or guild can tell you a newer version is out, and odd messages are ignored.

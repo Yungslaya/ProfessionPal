@@ -284,7 +284,8 @@ function PP:BuildUI()
         f.zones[i] = z
         -- "Map": open the world map on this zone with the spots drawn, and start the way there
         local b = Button(f, "Map", 60, 22, function(self)
-            if self.step and self.zone then PP:ShowZoneOnMap(self.step, self.zone) end
+            if self.fish and self.zone then PP:ShowFishSpot(self.zone, self.tip)
+            elseif self.step and self.zone then PP:ShowZoneOnMap(self.step, self.zone) end
         end)
         b:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -636,7 +637,7 @@ function PP:Refresh()
                     local row, fs, b = plan.rows[gi], f.gatherLines[gi], f.gatherMaps[gi]
                     fs:SetText(self:GatherLine(row, g))
                     SetColor(fs, C.white)
-                    if row.zone and row.item then
+                    if row.zone and (row.item or (row.fish and row.zone.x)) then
                         b.row, b.zoneStep, b.zoneName = row, nil, nil
                         b:ClearAllPoints(); b:SetPoint("TOPRIGHT", f, "TOPRIGHT", -24, P.y + 3); b:Show()
                     end
@@ -754,15 +755,20 @@ function PP:Refresh()
                 fs:SetText(t)
                 SetColor(fs, zi == 1 and C.white or C.gray)
                 local mapButton = f.zoneMaps[zi]
-                if PP.ShowZoneOnMap and PP.ZONE_MAP[z.name] then
-                    mapButton.step, mapButton.zone = st, z.name
+                local fishSpot = def.key == "fishing" and self.FishSpotIn and self:FishSpotIn(z.name, z.tip)
+                if fishSpot or (PP.ShowZoneOnMap and PP.ZONE_MAP[z.name]) then
+                    mapButton.step, mapButton.zone, mapButton.tip, mapButton.fish = st, z.name, z.tip, fishSpot and true or nil
                     mapButton:ClearAllPoints()
                     mapButton:SetPoint("TOPRIGHT", f, "TOPRIGHT", -24, P.y + 3)
                     mapButton:Show()
                 end
                 P:Put(fs, math.max(P:TextH(fs, 16), 19), 36, 4)
-                if zi == 1 and z.tip then
-                    f.zoneTip:SetText(z.tip)
+                local tipText = z.tip
+                if zi == 1 and fishSpot then
+                    tipText = (z.tip and (z.tip .. "  ") or "") .. "Map pins the bank: cast into " .. fishSpot.water .. "."
+                end
+                if zi == 1 and tipText then
+                    f.zoneTip:SetText(tipText)
                     P:Put(f.zoneTip, P:TextH(f.zoneTip, 15), 50, 6)
                 end
             end

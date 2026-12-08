@@ -69,8 +69,8 @@ PP:AddProfession{
     steps = {
         { from = 1, to = 75, text = "Fish", tip = "Pick water close to your trainer. Buy a pole from the fishing vendor.",
           nodes = { { "Raw Brilliant Smallfish", 0, 6291 } },
-          zoneList = { Horde = { { "Durotar", "Beach south of Sen'jin Village." }, { "Mulgore", "The water by Bloodhoof Village." }, { "Tirisfal Glades", "Brightwater Lake, east of Brill." }, { "Zephras Isle", "" } },
-                       Alliance = { { "Elwynn Forest", "Crystal Lake, northeast of Goldshire." }, { "Dun Morogh", "Iceflow Lake by Brewnall Village." }, { "Teldrassil", "Water near Dolanaar." }, { "Zephras Isle", "" } } } },
+          zoneList = { Horde = { { "Durotar", "Beach south of Sen'jin Village." }, { "Mulgore", "Stonebull Lake, west of Bloodhoof Village." }, { "Tirisfal Glades", "Brightwater Lake, east of Brill." }, { "Zephras Isle", "The pond in Shen'dar Village." } },
+                       Alliance = { { "Elwynn Forest", "Crystal Lake, northeast of Goldshire." }, { "Dun Morogh", "Iceflow Lake by Brewnall Village." }, { "Teldrassil", "Lake Al'Ameth, south of Dolanaar." }, { "Zephras Isle", "The pond in Shen'dar Village." } } } },
         { from = 75, to = 150, text = "Fish", tip = "Your starting zone or a capital city is fine.",
           nodes = {},
           zoneList = { Horde = { { "The Barrens", "Lushwater Oasis outside Wailing Caverns." }, { "Silverpine Forest", "North Tide's Run beach." } },
@@ -82,6 +82,6 @@ PP:AddProfession{
         { from = 225, to = 300, text = "Fish", tip = "After Nat Pagle's quest you can fish to 300 on his island.",
           nodes = {},
           zoneList = { Horde = { { "Dustwallow Marsh", "Nat Pagle's island in Tidefury Cove." }, { "Tanaris", "Shore by Steamwheedle Port." }, { "The Hinterlands", "Pier at Revantusk Village." } },
-                       Alliance = { { "Dustwallow Marsh", "Nat Pagle's island in Tidefury Cove." }, { "Tanaris", "Shore by Steamwheedle Port." }, { "Feralas", "Verdantis River bridge, southeast of Dire Maul." } } } },
+                       Alliance = { { "Dustwallow Marsh", "Nat Pagle's island in Tidefury Cove." }, { "Tanaris", "Shore by Steamwheedle Port." }, { "Feralas", "Verdantis River, where the road crosses it, east of Dire Maul." } } } },
     },
 }
