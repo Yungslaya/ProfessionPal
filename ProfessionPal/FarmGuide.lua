@@ -110,6 +110,7 @@ function PP:OpenFarm(id)
             row.text=label(14,18,-100-(i-1)*65,350)
             row.button=PP.UIButton(w,"Map",72,28,function() PP:SelectFarm(w.item,i,w.options and w.options[i]) end)
             row.button:SetPoint("TOPRIGHT",-18,-100-(i-1)*65)
+            PP:SecureMapButton(row.button)
         end
         w.fly=CreateFrame("CheckButton",nil,w,"UICheckButtonTemplate");w.fly:SetPoint("BOTTOMLEFT",14,44)
         local caption=label(14,48,-382,430);caption:SetText("Auto-fly toward my selected farming spot")

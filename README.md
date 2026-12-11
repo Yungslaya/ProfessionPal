@@ -84,6 +84,7 @@ Four free addons with one shared look. Use one, or all four.
 
 ## What's new
 
+- **2.1.4:** Map buttons open the world map the safe way, so fights no longer show "action blocked" warnings. /reload after updating.
 - **2.1.3:** The Map button for fishing spots opens the world map on the spot again. /reload after updating.
 - **2.1.2:** Fish pins sit on the bank of the right water, the tracker says where to fish, and the Fishing guide pins banks. /reload after updating.
 - **2.1.1:** Version alerts only come from your group or guild, and odd messages are ignored. /reload after updating.

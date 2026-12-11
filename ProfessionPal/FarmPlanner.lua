@@ -529,6 +529,7 @@ function PP:BuildFarmPlanner()
             end
         end)
         r.go:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+        PP:SecureMapButton(r.go)
         r:Hide()
         f.right[i] = r
     end

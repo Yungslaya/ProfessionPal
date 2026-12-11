@@ -154,14 +154,118 @@ function PP:Pin(t)
     end
 end
 
--- Open the world map on a map id (out of combat only; display only)
+-- WoW's map must be opened by a real click on one of WoW's own buttons. Opening it from add-on code
+-- (2.1.3) made WoW blame ProfessionPal whenever quest markers changed in a later fight ("action
+-- blocked", 34 times in one evening). Now a see-through secure button covers whichever Map button
+-- the mouse is over. A click on it: first the Map button's own job runs (pin, route) while the map is
+-- still closed, then WoW's minimap zone button is pressed (it opens the map), then the map is turned
+-- to the spot's zone only if that is not the zone you are in.
+local mapClick, pendingMap, viaClick
+
+local function zoneButton()
+    return MinimapCluster and MinimapCluster.ZoneTextButton
+end
+
+local function hideCover()
+    if not mapClick or PP:InCombat() then return end
+    local owner = mapClick.owner
+    mapClick.owner = nil
+    mapClick:Hide()
+    if owner then
+        if owner.UnlockHighlight then owner:UnlockHighlight() end
+        local leave = owner:GetScript("OnLeave")
+        if leave then pcall(leave, owner) end
+    end
+end
+
+local function makeCover()
+    if mapClick then return mapClick end
+    local ok, f = pcall(CreateFrame, "Button", "ProfessionPalMapClick", UIParent, "SecureActionButtonTemplate")
+    if not ok or not f then return nil end
+    mapClick = f
+    if f.RegisterForClicks then f:RegisterForClicks("AnyUp") end
+    f:SetAttribute("type", "click")
+    f:SetAttribute("clickbutton", zoneButton())
+    f:SetScript("PreClick", function(self, button)
+        if PP:InCombat() then return end
+        -- The map is already open: pressing WoW's button would close it. Only turn it.
+        self:SetAttribute("type", not (WorldMapFrame and WorldMapFrame:IsShown()) and "click" or nil)
+        local owner = self.owner
+        local job = owner and owner:GetScript("OnClick")
+        if job then
+            viaClick, pendingMap = true, nil
+            pcall(job, owner, button)
+            viaClick = nil
+        end
+    end)
+    f:SetScript("PostClick", function()
+        if PP:InCombat() then return end
+        local m = pendingMap
+        pendingMap = nil
+        if m and WorldMapFrame and WorldMapFrame:IsShown() and WorldMapFrame.SetMapID
+            and not (WorldMapFrame.GetMapID and WorldMapFrame:GetMapID() == m) then
+            pcall(WorldMapFrame.SetMapID, WorldMapFrame, m)
+        end
+        hideCover()
+    end)
+    f:SetScript("OnEnter", function(self)
+        local owner = self.owner
+        if not owner then return end
+        if owner.LockHighlight then owner:LockHighlight() end
+        local enter = owner:GetScript("OnEnter")
+        if enter then pcall(enter, owner) end
+    end)
+    f:SetScript("OnLeave", hideCover)
+    if f.RegisterEvent then f:RegisterEvent("PLAYER_REGEN_ENABLED") end
+    f:SetScript("OnEvent", function(self) if not self:IsMouseOver() then hideCover() end end)
+    f:Hide()
+    return f
+end
+
+-- Put the secure cover over a Map button (out of combat). Placed by screen position, never anchored
+-- to our own frames, so nothing has to move it during a fight.
+function PP:CoverMapButton(b)
+    if not b or self:InCombat() or not zoneButton() then return false end
+    local f = makeCover()
+    if not f then return false end
+    if f.owner == b and f:IsShown() then return true end
+    f.owner = b
+    f:SetAttribute("clickbutton", zoneButton())
+    local left, bottom, w, h = b.GetLeft and b:GetLeft(), b.GetBottom and b:GetBottom(), b:GetWidth(), b:GetHeight()
+    local scale = (b.GetEffectiveScale and b:GetEffectiveScale() or 1) / (UIParent.GetEffectiveScale and UIParent:GetEffectiveScale() or 1)
+    f:ClearAllPoints()
+    if left and bottom then
+        f:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", left * scale, bottom * scale)
+        f:SetSize(w * scale, h * scale)
+    end
+    if f.SetFrameStrata and b.GetFrameStrata then f:SetFrameStrata(b:GetFrameStrata()) end
+    f:SetFrameLevel((b:GetFrameLevel() or 1) + 20)
+    f:Show()
+    return true
+end
+
+-- Mark a button that opens the map; the cover goes over it when the mouse arrives.
+function PP:SecureMapButton(b)
+    if b and not b.ppMapCover then
+        b.ppMapCover = true
+        if b.HookScript then b:HookScript("OnEnter", function(self) PP:CoverMapButton(self) end) end
+    end
+    return b
+end
+
+-- Turn the world map to a map id. Never opens it from add-on code (see above): a click on a Map
+-- button opens it through WoW's own button. Out of combat only; display only.
 function PP:OpenMapAt(m)
     if not WorldMapFrame or (self.InCombat and self:InCombat()) then return false end
     if not WorldMapFrame:IsShown() then
-        if ToggleWorldMap then pcall(ToggleWorldMap) else pcall(WorldMapFrame.Show, WorldMapFrame) end
+        if viaClick then pendingMap = m; return true end
+        if self.Print then self:Print("Press M to see it on the map.") end
+        return false
     end
-    if m and WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, m) end
-    return WorldMapFrame:IsShown()
+    if m and WorldMapFrame.SetMapID and not (WorldMapFrame.GetMapID and WorldMapFrame:GetMapID() == m) then
+        pcall(WorldMapFrame.SetMapID, WorldMapFrame, m)
+    end
+    return true
 end
 
 function PP:TomTom(t)
@@ -304,6 +408,7 @@ function PP:BuildUI()
             GameTooltip:Show()
         end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        PP:SecureMapButton(b)
         b:Hide()
         f.zoneMaps[i] = b
     end
@@ -329,6 +434,7 @@ function PP:BuildUI()
             GameTooltip:Show()
         end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        PP:SecureMapButton(b)
         b:Hide()
         f.gatherMaps[i] = b
     end
@@ -338,6 +444,7 @@ function PP:BuildUI()
         local z = self.zone
         if z and PP.ShowZoneOnMap then PP:ShowZoneOnMap({ text = "Mine and pick herbs", nodes = z.nodes }, z.name) end
     end)
+    PP:SecureMapButton(f.bothMap)
     f.bothMap:Hide()
     -- make first: bolts, bars and parts this step uses
     f.prep = Text(f, 15, C.orange); f.prep:SetWidth(TEXTW)

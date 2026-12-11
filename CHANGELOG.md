@@ -2,6 +2,12 @@
 
 Every released version, newest first.
 
+## 2.1.4 (2026-12-10)
+
+- **Map opens the safe way.** Every Map button now opens the world map through the game's own map button. This stops "action blocked" warnings that showed up in fights after using a Map button.
+
+Type `/reload` after updating.
+
 ## 2.1.3 (2026-12-07)
 
 - **Map opens on fish spots.** The Map button on a fish, the tracker's "Fish at" line and the Fishing guide's Map buttons now open the world map on the spot, not just set a pin.

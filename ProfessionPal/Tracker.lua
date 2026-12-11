@@ -112,6 +112,7 @@ function PP:BuildTracker()
     t.fishAt.text = Text(t.fishAt, 14, C.yellow); t.fishAt.text:SetWidth(TW - 24)
     t.fishAt.text:SetPoint("TOPLEFT", t.fishAt, "TOPLEFT", 0, 0)
     t.fishAt:SetScript("OnClick", function(self) if self.row then PP:GatherOnMap(self.row) end end)
+    PP:SecureMapButton(t.fishAt)
     t.fishAt:SetScript("OnEnter", function(self)
         if not GameTooltip then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
