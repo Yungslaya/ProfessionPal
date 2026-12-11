@@ -107,7 +107,8 @@ function PP:GatherFirst(def, st, skill)
         if need > 0 then material(m[1], need) end
     end
     for _, row in ipairs(self:PrepNow(st, skill)) do
-        local share = math.min(1, row.n / math.max(1, row.prep.crafts))
+        -- prep.mats is for prep.crafts made items: scale to what is really missing
+        local share = row.n / math.max(1, row.prep.crafts)
         for _, m in ipairs(row.prep.mats or {}) do material(m[1], math.ceil(m[2] * share)) end
     end
     local out = {}

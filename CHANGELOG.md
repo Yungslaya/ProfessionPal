@@ -2,6 +2,15 @@
 
 Every released version, newest first.
 
+## 2.2.0 (2026-12-11)
+
+- **Shopping List looks ahead.** It now shows every step up to max skill, one section per rank (like 175 - 225, then 225 - 300), so you can gather or buy ahead. Scroll down to see it all.
+- **Know when to train.** Each section says if you must train the next rank first.
+- **Exact material counts.** Bolts, stones and other things you make first are counted once, and what you already hold is used by the first step that needs it.
+- **Engineering fix.** Explosive Sheep and Iron Grenade now list the Heavy Stone for their Heavy Blasting Powder.
+
+Type `/reload` after updating.
+
 ## 2.1.4 (2026-12-10)
 
 - **Map opens the safe way.** Every Map button now opens the world map through the game's own map button. This stops "action blocked" warnings that showed up in fights after using a Map button.

@@ -950,9 +950,29 @@ function PP:ShoppingList(def, skill, max)
         local _, nxt = self:RankInfo(def, skill, max)
         if nxt then stop = nxt.cap end
     end
+    local out, notes = self:ShoppingRange(def, skill, stop)
+    return out, stop, notes
+end
+
+-- Materials to go from skill `skill` to `stop`. Returns list, notes (have = all you hold).
+-- opt.start/opt.done = per step: the skill you started it at and crafts counted so far, so a step
+--   split over sections adds up to the whole step (and "keep all" top-ups count once).
+-- opt.pool = made items you hold or will have kept (bolts, stones), shared out across calls.
+-- opt.made = items you make, shared across calls.
+function PP:ShoppingRange(def, skill, stop, opt)
+    opt = opt or {}
     local totals, order, notes = {}, {}, {}
-    local made = {}
+    local made = opt.made or {}
+    local pool = opt.pool or {}
     local s, guard = skill, 0
+    local function add(m, count)
+        local key = m[1]
+        if not totals[key] then
+            totals[key] = { item = m[1], name = m[3] or tostring(m[1]), need = 0 }
+            order[#order + 1] = key
+        end
+        totals[key].need = totals[key].need + count
+    end
     while s < stop and guard < 100 do
         guard = guard + 1
         local st = self:StepFor(def, s)
@@ -964,31 +984,47 @@ function PP:ShoppingList(def, skill, max)
                 if step.from > s and step.from < e then e = step.from end
             end
         end
-        local n = PP.CraftsFor(st, s, e)
+        -- a step split over sections: count from where you really started it, minus what
+        -- earlier sections already counted, so the pieces add up to the whole step
+        -- (only when this piece carries straight on from the last one: an imported step in
+        -- between means a fresh piece)
+        local carry = opt.last and opt.last[st] == s
+        local start = carry and opt.start[st] or s
+        local done = carry and opt.done[st] or 0
+        local n = math.max(0, PP.CraftsFor(st, start, e) - done)
+        -- "keep what you make": by the end of the step you hold st.crafts of them
         if st.keepAll and st.makes and e >= st.to then
-            n = math.max(n, st.crafts - self:Count(st.makes))
+            n = math.max(n, st.crafts - self:Count(st.makes) - done)
+        end
+        if opt.done then
+            opt.start[st] = start
+            opt.done[st] = done + n
+            opt.last[st] = e
         end
         if st.makes then made[st.makes] = true end
-        for _, row in ipairs(self:PrepNow(st, s)) do
-            made[row.makes] = true
-            local share = math.min(1, row.n / math.max(1, row.prep.crafts))
-            for _, m in ipairs(row.prep.mats or {}) do
-                local key = m[1]
-                if not totals[key] then
-                    totals[key] = { item = m[1], name = m[3] or tostring(m[1]), need = 0 }
-                    order[#order + 1] = key
-                end
-                totals[key].need = totals[key].need + math.ceil(m[2] * share)
+        -- "keep what you make": these go into the pool a later step takes from
+        if st.keepAll and st.makes then
+            if pool[st.makes] == nil then pool[st.makes] = self:Count(st.makes) end
+            pool[st.makes] = pool[st.makes] + n
+        end
+        -- make first: what this part needs of each made item, minus what you still hold
+        for _, p in ipairs(st.prep or {}) do
+            local need = 0
+            for _, m in ipairs(st.mats or {}) do
+                if m[1] == p.makes then need = PP.MatNeed(st, m, n) end
+            end
+            if pool[p.makes] == nil then pool[p.makes] = self:Count(p.makes) end
+            local use = math.min(pool[p.makes], need)
+            pool[p.makes] = pool[p.makes] - use
+            local toMake = need - use
+            if toMake > 0 then
+                made[p.makes] = true
+                -- p.mats is for p.crafts made items: scale to what is really missing
+                local per = 1 / math.max(1, p.crafts or 1)
+                for _, m in ipairs(p.mats or {}) do add(m, math.ceil(m[2] * toMake * per)) end
             end
         end
-        for _, m in ipairs(st.mats or {}) do
-            local key = m[1]
-            if not totals[key] then
-                totals[key] = { item = m[1], name = m[3] or tostring(m[1]), need = 0 }
-                order[#order + 1] = key
-            end
-            totals[key].need = totals[key].need + PP.MatNeed(st, m, n)
-        end
+        for _, m in ipairs(st.mats or {}) do add(m, PP.MatNeed(st, m, n)) end
         if st.buyNote then notes[#notes + 1] = st.buyNote end
         if e <= s then break end
         s = e
@@ -1000,7 +1036,31 @@ function PP:ShoppingList(def, skill, max)
         t.made = made[key] and true or false
         out[#out + 1] = t
     end
-    return out, stop, notes
+    return out, notes
+end
+
+-- Look-ahead list: one section per rank from your skill to the top (175-225, 225-300 ...).
+-- What you hold (bags + bank) is shared out in order, so one stack is never counted twice.
+-- Returns { { from, to, rank, list, notes, here } }
+function PP:ShoppingPlan(def, skill, max)
+    local learned = skill ~= nil
+    skill = skill or 1
+    local secs, left, s = {}, {}, skill
+    local opt = { pool = {}, made = {}, done = {}, start = {}, last = {} }
+    for _, r in ipairs(def.ranks or {}) do
+        if r.cap > s then
+            local list, notes = self:ShoppingRange(def, s, r.cap, opt)
+            for _, t in ipairs(list) do
+                if left[t.item] == nil then left[t.item] = t.have or 0 end
+                t.have = math.min(left[t.item], t.need)
+                left[t.item] = left[t.item] - t.have
+            end
+            secs[#secs + 1] = { from = s, to = r.cap, rank = r, list = list, notes = notes, here = #secs == 0,
+                train = (max and max < r.cap) or (not max and not learned) or false }
+            s = r.cap
+        end
+    end
+    return secs
 end
 
 -- ---------- events ----------

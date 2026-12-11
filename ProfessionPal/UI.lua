@@ -1064,28 +1064,68 @@ function PP:Toggle()
     if self.frame:IsShown() then self.frame:Hide() else self.frame:Show(); self:Refresh() end
 end
 
--- ---------- shopping list ----------
+-- ---------- shopping list: every step from your skill to the top, scrolls ----------
+local SHOPLW = 440
 function PP:BuildShop()
-    local s = Window("ProfessionPalShop", 440, "Shopping List")
+    local s = Window("ProfessionPalShop", SHOPLW, "Shopping List")
     self.shop = s
     s:SetPoint("TOPLEFT", self.frame, "TOPRIGHT", 4, 0)
-    s.sub = Text(s, 15, C.white, "CENTER"); s.sub:SetWidth(380)
+    s.sub = Text(s, 15, C.white, "CENTER"); s.sub:SetWidth(SHOPLW - 60)
     s.sub:SetPoint("TOP", s, "TOP", 0, -44)
-    s.rows = {}
-    for i = 1, 18 do
-        local r = CreateFrame("Frame", nil, s)
-        r:SetSize(380, 32)
-        r.icon = Icon(r, 28); r.icon:SetPoint("LEFT", r, "LEFT", 0, 0)
-        r.name = Text(r, 15, C.white); r.name:SetPoint("LEFT", r.icon, "RIGHT", 10, 0); r.name:SetWidth(230)
-        r.count = Text(r, 16, C.white, "RIGHT"); r.count:SetPoint("RIGHT", r, "RIGHT", 0, 0); r.count:SetWidth(120)
-        r:Hide()
-        s.rows[i] = r
-    end
-    s.notes = Text(s, 14, C.yellow); s.notes:SetWidth(380)
-    s.key = Text(s, 14, C.gray); s.key:SetWidth(380)
-    s.key:SetText("Green = you have enough.  Counts include your bank.")
+    s.scroll = CreateFrame("ScrollFrame", nil, s, "UIPanelScrollFrameTemplate")
+    s.scroll:SetPoint("TOPLEFT", s, "TOPLEFT", 0, -68)
+    s.scroll:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", -24, 12)
+    s.body = CreateFrame("Frame", nil, s.scroll)
+    s.body:SetSize(SHOPLW - 24, 400)
+    s.scroll:SetScrollChild(s.body)
+    s.offset = 0
+    s.scroll:EnableMouseWheel(true)
+    -- read the real position each time, so the wheel and a dragged scroll bar never fight
+    s.scroll:SetScript("OnMouseWheel", function(sf, delta)
+        local cur = sf.GetVerticalScroll and sf:GetVerticalScroll() or s.offset or 0
+        if type(cur) ~= "number" then cur = s.offset or 0 end
+        s.offset = math.max(0, math.min(s.maxScroll or 0, cur - delta * 48))
+        sf:SetVerticalScroll(s.offset)
+    end)
+    s.rows, s.heads, s.texts = {}, {}, {}
+    s.key = Text(s.body, 14, C.gray); s.key:SetWidth(SHOPLW - 60)
+    s.key:SetText("Green = you have enough. Counts include your bank, used by the first step that needs it.")
     s:SetScript("OnShow", function() PP:RefreshShop() end)
     s:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
+end
+
+local function shopRow(s, i)
+    local r = s.rows[i]
+    if r then return r end
+    r = CreateFrame("Frame", nil, s.body)
+    r:SetSize(SHOPLW - 60, 32)
+    r.icon = Icon(r, 28); r.icon:SetPoint("LEFT", r, "LEFT", 0, 0)
+    r.name = Text(r, 15, C.white); r.name:SetPoint("LEFT", r.icon, "RIGHT", 10, 0); r.name:SetWidth(230)
+    r.count = Text(r, 16, C.white, "RIGHT"); r.count:SetPoint("RIGHT", r, "RIGHT", 0, 0); r.count:SetWidth(120)
+    r:Hide()
+    s.rows[i] = r
+    return r
+end
+
+local function shopHead(s, i)
+    local h = s.heads[i]
+    if h then return h end
+    h = CreateFrame("Frame", nil, s.body)
+    h:SetSize(SHOPLW - 60, 26)
+    h.range = Head(h, 17); h.range:SetPoint("LEFT", h, "LEFT", 0, 0); h.range:SetWidth(150)
+    h.tag = Text(h, 14, C.gray, "RIGHT"); h.tag:SetPoint("RIGHT", h, "RIGHT", 0, 0); h.tag:SetWidth(220)
+    h:Hide()
+    s.heads[i] = h
+    return h
+end
+
+local function shopText(s, i)
+    local t = s.texts[i]
+    if t then return t end
+    t = Text(s.body, 14, C.yellow); t:SetWidth(SHOPLW - 60)
+    t:Hide()
+    s.texts[i] = t
+    return t
 end
 
 function PP:RefreshShop()
@@ -1093,39 +1133,77 @@ function PP:RefreshShop()
     if not (s and s:IsShown()) then return end
     local def = self:SelectedDef()
     if not def then return end
-    local skill, max = self:GetSkill(def)
-    local list, stop, notes = self:ShoppingList(def, skill or 1, max)
+    local known, max = self:GetSkill(def)
+    local skill = known or 1
+    local secs = self:ShoppingPlan(def, known, max)
     s.title:SetText(def.name .. " - Shopping List")
-    s.sub:SetText("From skill " .. (skill or 1) .. " to " .. stop)
+    local top = def.ranks and def.ranks[#def.ranks] and def.ranks[#def.ranks].cap or skill
+    s.sub:SetText(skill < top and ("From skill " .. skill .. " to " .. top) or "")
     for _, r in ipairs(s.rows) do r:Hide() end
-    local y = -72
-    for i, t in ipairs(list) do
-        local r = s.rows[i]
-        if not r then break end
-        r.icon:SetTexture(self:Icon(t.item))
-        r.name:SetText(t.name .. (t.made and "  (you make)" or ""))
-        if self.BindFarmRow then self:BindFarmRow(r,t.item) end
-        SetColor(r.name, t.made and C.gray or C.white)
-        r.count:SetText(t.have .. " / " .. t.need)
-        SetColor(r.count, t.have >= t.need and C.green or C.red)
-        r:ClearAllPoints(); r:SetPoint("TOPLEFT", s, "TOPLEFT", 30, y); r:Show()
-        y = y - 34
+    for _, h in ipairs(s.heads) do h:Hide() end
+    for _, t in ipairs(s.texts) do t:Hide() end
+    local y, nr, nt = -6, 0, 0
+    local function line(text, color)
+        nt = nt + 1
+        local fs = shopText(s, nt)
+        fs:SetText(text); SetColor(fs, color or C.yellow)
+        fs:ClearAllPoints(); fs:SetPoint("TOPLEFT", s.body, "TOPLEFT", 30, y); fs:Show()
+        local h = fs:GetStringHeight()
+        if type(h) ~= "number" or h < 16 then h = 16 end
+        y = y - h - 6
     end
-    local extra = {}
-    for _, n in ipairs(notes or {}) do extra[#extra + 1] = n end
-    if #list == 0 then
-        extra[#extra + 1] = def.gather and "Nothing to buy. Go gather." or "Nothing to buy for this part."
+    local anything = false
+    for _, sec in ipairs(secs) do if #sec.list > 0 then anything = true end end
+    if def.gather and not anything then secs = {} end
+    for i, sec in ipairs(secs) do
+        local h = shopHead(s, i)
+        h.range:SetText(sec.from .. " - " .. sec.to)
+        if sec.here and sec.train then
+            h.tag:SetText("Train " .. sec.rank.name .. " first"); SetColor(h.tag, C.yellow)
+        elseif sec.here then
+            h.tag:SetText("You are here"); SetColor(h.tag, C.green)
+        elseif sec.train then
+            h.tag:SetText("Train " .. sec.rank.name .. " first"); SetColor(h.tag, C.gray)
+        else
+            h.tag:SetText(sec.rank.name); SetColor(h.tag, C.gray)
+        end
+        h:ClearAllPoints(); h:SetPoint("TOPLEFT", s.body, "TOPLEFT", 30, y); h:Show()
+        y = y - 30
+        for _, t in ipairs(sec.list) do
+            nr = nr + 1
+            local r = shopRow(s, nr)
+            r.icon:SetTexture(self:Icon(t.item))
+            r.name:SetText(t.name .. (t.made and "  (you make)" or ""))
+            if self.BindFarmRow then self:BindFarmRow(r, t.item) end
+            SetColor(r.name, t.made and C.gray or C.white)
+            r.count:SetText(t.have .. " / " .. t.need)
+            SetColor(r.count, t.have >= t.need and C.green or C.red)
+            r:ClearAllPoints(); r:SetPoint("TOPLEFT", s.body, "TOPLEFT", 30, y); r:Show()
+            y = y - 34
+        end
+        for _, n in ipairs(sec.notes or {}) do line(n) end
+        if #sec.list == 0 and not def.gather then line("Nothing to buy for this part.", C.gray) end
+        local cost = self.ShoppingCost and self:ShoppingCost(sec.list)
+        if cost then line(cost, C.white) end
+        y = y - 8
     end
-    if def.tool then extra[#extra + 1] = "Keep a " .. def.tool[2] .. " in your bags." end
-    local cost = self.ShoppingCost and self:ShoppingCost(list)
-    if cost then extra[#extra + 1] = cost end
-    s.notes:SetText(table.concat(extra, "\n"))
-    s.notes:ClearAllPoints(); s.notes:SetPoint("TOPLEFT", s, "TOPLEFT", 30, y - 6); s.notes:Show()
-    local nh = s.notes:GetStringHeight()
-    if type(nh) ~= "number" or nh < 16 then nh = 16 * #extra end
-    y = y - 6 - nh - 10
-    s.key:ClearAllPoints(); s.key:SetPoint("TOPLEFT", s, "TOPLEFT", 30, y); s.key:Show()
-    s:SetHeight(-y + 40)
+    if #secs == 0 and not def.gather then line("You are at the top. Nothing left to buy.", C.gray) end
+    if def.gather and not anything then line("Nothing to buy. Go gather.", C.gray) end
+    if def.tool then line("Keep a " .. def.tool[2] .. " in your bags.") end
+    s.key:ClearAllPoints(); s.key:SetPoint("TOPLEFT", s.body, "TOPLEFT", 30, y - 4); s.key:Show()
+    local kh = s.key:GetStringHeight()
+    if type(kh) ~= "number" or kh < 16 then kh = 32 end
+    local content = -y + kh + 20
+    local screen = UIParent.GetHeight and UIParent:GetHeight() or 900
+    if type(screen) ~= "number" or screen <= 0 then screen = 900 end
+    local height = math.min(content + 80, math.max(240, screen / (self.db.scale or 1) - 90))
+    s:SetHeight(height)
+    s.body:SetHeight(content)
+    s.maxScroll = math.max(0, content - (height - 80))
+    local cur = s.scroll.GetVerticalScroll and s.scroll:GetVerticalScroll()
+    if type(cur) ~= "number" then cur = s.offset or 0 end
+    s.offset = math.min(cur, s.maxScroll)
+    s.scroll:SetVerticalScroll(s.offset)
 end
 
 function PP:ToggleShop()
