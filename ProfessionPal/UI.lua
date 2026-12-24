@@ -516,7 +516,7 @@ function PP:BuildUI()
     f.guideLine = Text(f, 13, C.green); f.guideLine:SetWidth(TEXTW)
     -- Farm Planner: pick an ore, herb or zone and start a farm loop (/prof farm)
     f.farmBtn = Button(f, "Farm Planner", 112, 24, function() if PP.ToggleFarmPlanner then PP:ToggleFarmPlanner() end end)
-    f.farmBtn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -34, -8)
+    f.farmBtn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -44, -8)
 
     self:BuildShop()
     if self.BuildTracker then self:BuildTracker() end
@@ -653,7 +653,7 @@ function PP:Refresh()
         P.y = P.y - 8
         P:Put(f.secNext, 18, 24, 8)
         f.stepPanel:ClearAllPoints()
-        f.stepPanel:SetPoint("TOPLEFT", f.secNext, "TOPLEFT", -12, 8)
+        f.stepPanel:SetPoint("TOPLEFT", f.secNext, "TOPLEFT", -6, 8)
         f.stepPanel:SetPoint("BOTTOMRIGHT", f.stepSub, "BOTTOMRIGHT", 12, -10)
         f.stepPanel:Show()
         f.stepAccent:ClearAllPoints()
@@ -1071,9 +1071,9 @@ function PP:BuildShop()
     self.shop = s
     s:SetPoint("TOPLEFT", self.frame, "TOPRIGHT", 4, 0)
     s.sub = Text(s, 15, C.white, "CENTER"); s.sub:SetWidth(SHOPLW - 60)
-    s.sub:SetPoint("TOP", s, "TOP", 0, -44)
+    s.sub:SetPoint("TOP", s, "TOP", 0, -52)
     s.scroll = CreateFrame("ScrollFrame", nil, s, "UIPanelScrollFrameTemplate")
-    s.scroll:SetPoint("TOPLEFT", s, "TOPLEFT", 0, -68)
+    s.scroll:SetPoint("TOPLEFT", s, "TOPLEFT", 0, -76)
     s.scroll:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", -24, 12)
     s.body = CreateFrame("Frame", nil, s.scroll)
     s.body:SetSize(SHOPLW - 24, 400)
@@ -1128,6 +1128,47 @@ local function shopText(s, i)
     return t
 end
 
+-- At the Auction House, a material you still need gets "Search" where "Find" was. One click types the
+-- name in the game's own search box; you look at the prices and buy yourself.
+local function searchBar()
+    local ah = _G.AuctionHouseFrame
+    local bar = ah and ah.IsShown and ah:IsShown() and ah.SearchBar
+    if bar and bar.SearchBox and bar.SearchBox.SetText and bar.StartSearch then return bar, ah end
+end
+
+function PP:SearchAuction(id, name)
+    local bar, ah = searchBar()
+    if not bar then return false end
+    local ok, own = pcall(function() return C_Item.GetItemNameByID(id) end)     -- the name in the game's language
+    if ok and type(own) == "string" and own ~= "" then name = own end
+    return pcall(function()
+        if ah.SetDisplayMode and AuctionHouseFrameDisplayMode then ah:SetDisplayMode(AuctionHouseFrameDisplayMode.Buy) end
+        bar.SearchBox:SetText(name)
+        bar:StartSearch()
+    end)
+end
+
+function PP:BindSearch(row, t)
+    local show = not t.made and t.have < t.need and searchBar() ~= nil
+    if show and not row.search then
+        row.search = Button(row, "Search", 66, 25, function()
+            if not PP:SearchAuction(row.searchId, row.searchName) then PP:Print("Open the Auction House first.") end
+        end)
+        row.search:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+    end
+    row.searchId, row.searchName = t.item, t.name
+    if row.search then row.search:SetShown(show) end
+    if row.find then row.find:SetShown(not show) end
+end
+
+local shopEvents = CreateFrame("Frame")
+shopEvents:RegisterEvent("AUCTION_HOUSE_SHOW")
+shopEvents:RegisterEvent("AUCTION_HOUSE_CLOSED")
+shopEvents:SetScript("OnEvent", function()
+    -- a moment later: the game shows and hides its window on the same event
+    C_Timer.After(0.1, function() if PP.shop then PP:RefreshShop() end end)
+end)
+
 function PP:RefreshShop()
     local s = self.shop
     if not (s and s:IsShown()) then return end
@@ -1175,6 +1216,7 @@ function PP:RefreshShop()
             r.icon:SetTexture(self:Icon(t.item))
             r.name:SetText(t.name .. (t.made and "  (you make)" or ""))
             if self.BindFarmRow then self:BindFarmRow(r, t.item) end
+            self:BindSearch(r, t)
             SetColor(r.name, t.made and C.gray or C.white)
             r.count:SetText(t.have .. " / " .. t.need)
             SetColor(r.count, t.have >= t.need and C.green or C.red)
@@ -1196,10 +1238,10 @@ function PP:RefreshShop()
     local content = -y + kh + 20
     local screen = UIParent.GetHeight and UIParent:GetHeight() or 900
     if type(screen) ~= "number" or screen <= 0 then screen = 900 end
-    local height = math.min(content + 80, math.max(240, screen / (self.db.scale or 1) - 90))
+    local height = math.min(content + 88, math.max(240, screen / (self.db.scale or 1) - 90))
     s:SetHeight(height)
     s.body:SetHeight(content)
-    s.maxScroll = math.max(0, content - (height - 80))
+    s.maxScroll = math.max(0, content - (height - 88))
     local cur = s.scroll.GetVerticalScroll and s.scroll:GetVerticalScroll()
     if type(cur) ~= "number" then cur = s.offset or 0 end
     s.offset = math.min(cur, s.maxScroll)
@@ -1216,9 +1258,9 @@ function PP:BuildGear()
     self.gearWin = g
     g:SetPoint("TOPRIGHT", self.frame, "TOPLEFT", -4, 0)
     g.sub = Text(g, 15, C.white, "CENTER"); g.sub:SetWidth(480)
-    g.sub:SetPoint("TOP", g, "TOP", 0, -44)
+    g.sub:SetPoint("TOP", g, "TOP", 0, -52)
     g.scroll = CreateFrame("ScrollFrame", nil, g, "UIPanelScrollFrameTemplate")
-    g.scroll:SetPoint("TOPLEFT", g, "TOPLEFT", 0, -68)
+    g.scroll:SetPoint("TOPLEFT", g, "TOPLEFT", 0, -76)
     g.scroll:SetPoint("BOTTOMRIGHT", g, "BOTTOMRIGHT", -24, 12)
     g.body = CreateFrame("Frame", nil, g.scroll)
     g.body:SetSize(516, 400)
@@ -1334,10 +1376,10 @@ function PP:RefreshGear()
     local content = -y + 40
     local screen = UIParent.GetHeight and UIParent:GetHeight() or 900
     if type(screen) ~= "number" or screen <= 0 then screen = 900 end
-    local height = math.min(content + 80, math.max(240, screen / (self.db.scale or 1) - 90))
+    local height = math.min(content + 88, math.max(240, screen / (self.db.scale or 1) - 90))
     g:SetHeight(height)
     g.body:SetHeight(content)
-    g.maxScroll = math.max(0, content - (height - 80))
+    g.maxScroll = math.max(0, content - (height - 88))
     g.offset = math.min(g.offset or 0, g.maxScroll)
     g.scroll:SetVerticalScroll(g.offset)
 end

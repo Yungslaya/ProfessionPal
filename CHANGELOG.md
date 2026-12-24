@@ -2,6 +2,13 @@
 
 Every released version, newest first.
 
+## 2.3.0 (2026-12-24)
+
+- **Search from the Shopping List.** At the Auction House, each material you still need has a Search button. One click looks it up, and you choose what to buy.
+- **Cleaner windows.** The Shopping List, Gear and main windows have better spacing, and nothing touches the edges.
+
+Type `/reload` after updating.
+
 ## 2.2.0 (2026-12-11)
 
 - **Shopping List looks ahead.** It now shows every step up to max skill, one section per rank (like 175 - 225, then 225 - 300), so you can gather or buy ahead. Scroll down to see it all.

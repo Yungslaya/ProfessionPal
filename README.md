@@ -84,6 +84,7 @@ Four free addons with one shared look. Use one, or all four.
 
 ## What's new
 
+- **2.3.0:** At the Auction House, the Shopping List has a Search button for each material you still need. /reload after updating.
 - **2.2.0:** The Shopping List looks ahead to max skill, one section per rank, and says when to train. /reload after updating.
 - **2.1.4:** Map buttons open the world map the safe way, so fights no longer show "action blocked" warnings. /reload after updating.
 - **2.1.3:** The Map button for fishing spots opens the world map on the spot again. /reload after updating.

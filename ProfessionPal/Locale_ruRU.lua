@@ -167,6 +167,8 @@ PP:AddLocale("ruRU", {
     ["Fishing key"] = "Клавиша рыбалки",
     ["Hold Alt"] = "Удерживать Alt",
     ["Find"] = "Найти",
+    ["Search"] = "Искать",
+    ["Open the Auction House first."] = "Сначала откройте аукцион.",
     ["Uses a known, reachable flight when you open a flight master. Fares apply."] = "Берёт известный доступный полёт, когда вы открываете распорядителя полётов. Платно.",
     ["Recommended areas for your location and level. Approximate pins."] = "Рекомендуемые места для вашего положения и уровня. Метки примерные.",
     ["Prices: Market Ledger"] = "Цены: Market Ledger",

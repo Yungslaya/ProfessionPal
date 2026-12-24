@@ -167,6 +167,8 @@ PP:AddLocale("zhCN", {
     ["Fishing key"] = "钓鱼按键",
     ["Hold Alt"] = "按住 Alt",
     ["Find"] = "查找",
+    ["Search"] = "搜索",
+    ["Open the Auction House first."] = "请先打开拍卖行。",
     ["Uses a known, reachable flight when you open a flight master. Fares apply."] = "打开飞行管理员时使用已知且可到达的航线。需要付费。",
     ["Recommended areas for your location and level. Approximate pins."] = "根据你的位置和等级推荐的区域。标记为大致位置。",
     ["Prices: Market Ledger"] = "价格：Market Ledger",

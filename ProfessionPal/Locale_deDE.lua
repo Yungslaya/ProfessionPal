@@ -167,6 +167,8 @@ PP:AddLocale("deDE", {
     ["Fishing key"] = "Angeltaste",
     ["Hold Alt"] = "Alt halten",
     ["Find"] = "Finden",
+    ["Search"] = "Suchen",
+    ["Open the Auction House first."] = "Öffne zuerst das Auktionshaus.",
     ["Uses a known, reachable flight when you open a flight master. Fares apply."] = "Nutzt einen bekannten, erreichbaren Flug, wenn du einen Flugmeister öffnest. Kostet Gold.",
     ["Recommended areas for your location and level. Approximate pins."] = "Empfohlene Gebiete für deinen Ort und deine Stufe. Ungefähre Markierungen.",
     ["Prices: Market Ledger"] = "Preise: Market Ledger",
