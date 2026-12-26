@@ -6,7 +6,7 @@ Every released version, newest first.
 
 - **See what it all costs.** At the Auction House, click Check Prices on the Shopping List. It shows the lowest price of each material you still need and the total to buy it all. You choose what to buy.
 - **Vendor materials are marked.** Thread, dye, vials, flux and other things vendors sell say so, so you don't overpay for them.
-- **Prices are in beta.** Check Prices is brand new. It passed our own checks, but it hasn't had much time at a live Auction House yet. It uses the Auction House search, so the game's list may change when you click it. If a price looks wrong, please leave a comment on CurseForge.
+- **Please comment.** Check Prices is brand new. It uses the Auction House search, so the game's list may change when you click it. If a price looks wrong, please leave a comment on CurseForge.
 
 Fully restart WoW after updating.
 
@@ -501,4 +501,4 @@ Closest first: the guide now lists every starting zone and sorts zones and train
 
 ## 1.1.0 (2026-11-05)
 
-First public beta. Download ProfessionPal.zip below, unzip it into _forever_\Interface\AddOns, start WoW, type /prof. All 12 professions, class gear picks, on-screen tracker. Auto-learn ships off.
+First public release. Download ProfessionPal.zip below, unzip it into _forever_\Interface\AddOns, start WoW, type /prof. All 12 professions, class gear picks, on-screen tracker. Auto-learn ships off.
