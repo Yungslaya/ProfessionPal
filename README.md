@@ -4,9 +4,9 @@
 
 **[Get it on CurseForge](https://www.curseforge.com/wow/addons/professionpal)** · [Download the zip](https://github.com/Yungslaya/ProfessionPal/releases/latest/download/ProfessionPal.zip) · [All changes](CHANGELOG.md)
 
-**Always know your next profession step**
+**Level your professions from 1 to 300, one clear step at a time**
 
-ProfessionPal reads your skill and your bags and tells you the one thing to do next, so you never need a guide open on another screen.
+ProfessionPal is a free profession leveling guide for WoW Forever. It reads your skill and your bags and tells you the one thing to do next, so you never need a guide open on another screen.
 
 [![Watch the video: four addons with one new look](https://img.youtube.com/vi/2W8BDpfz9jg/maxresdefault.jpg)](https://youtu.be/2W8BDpfz9jg)
 
@@ -21,7 +21,7 @@ ProfessionPal reads your skill and your bags and tells you the one thing to do n
 - Skill-up chance for the step, with a bar showing orange, yellow, green and gray
 - Farm Planner: every ore, herb and leather spot, with one loop to ride
 - A small tracker keeps your next step on screen
-- Shopping list to your next training, counting bags and bank
+- Shopping list all the way to max, counting bags and bank, with Auction House prices and the total cost
 - Crafted gear picks for your class
 - Type **/prof** to start
 
@@ -53,7 +53,7 @@ Every window now has the same stone frame, gold corners and clean text as our ot
 
 ## Works great with
 
-- **[Market Ledger](https://www.curseforge.com/wow/addons/market-ledger)**: prices your bags at the Auction House, keeps the materials your guide needs, and adds a cost to your shopping list.
+- **[Market Ledger](https://www.curseforge.com/wow/addons/market-ledger)**: prices your bags at the Auction House and keeps the materials your guide needs.
 - **Shortest Path Forever** by cjber: road routes with boats and flights for the farm maps.
 - **TomTom**: arrows to trainers.
 
@@ -84,6 +84,7 @@ Four free addons with one shared look. Use one, or all four.
 
 ## What's new
 
+- **2.4.0:** Check Prices on the Shopping List shows what each material costs at the Auction House and the total to buy it all. New and in beta, so please leave a comment if a price looks wrong. Fully restart WoW after updating.
 - **2.3.0:** At the Auction House, the Shopping List has a Search button for each material you still need. /reload after updating.
 - **2.2.0:** The Shopping List looks ahead to max skill, one section per rank, and says when to train. /reload after updating.
 - **2.1.4:** Map buttons open the world map the safe way, so fights no longer show "action blocked" warnings. /reload after updating.

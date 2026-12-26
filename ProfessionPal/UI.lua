@@ -1090,6 +1090,7 @@ function PP:BuildShop()
     s.rows, s.heads, s.texts = {}, {}, {}
     s.key = Text(s.body, 14, C.gray); s.key:SetWidth(SHOPLW - 60)
     s.key:SetText("Green = you have enough. Counts include your bank, used by the first step that needs it.")
+    PP.safe(self.BuildPriceBar, self, s)      -- guarded: prices must never break the list itself
     s:SetScript("OnShow", function() PP:RefreshShop() end)
     s:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
 end
@@ -1149,7 +1150,8 @@ function PP:SearchAuction(id, name)
 end
 
 function PP:BindSearch(row, t)
-    local show = not t.made and t.have < t.need and searchBar() ~= nil
+    local vendor = PP.VENDOR_MATS and PP.VENDOR_MATS[t.item]
+    local show = not t.made and not vendor and t.have < t.need and searchBar() ~= nil
     if show and not row.search then
         row.search = Button(row, "Search", 66, 25, function()
             if not PP:SearchAuction(row.searchId, row.searchName) then PP:Print("Open the Auction House first.") end
@@ -1183,6 +1185,11 @@ function PP:RefreshShop()
     for _, r in ipairs(s.rows) do r:Hide() end
     for _, h in ipairs(s.heads) do h:Hide() end
     for _, t in ipairs(s.texts) do t:Hide() end
+    -- the price bar sits between the title and the list
+    local top = 76 + (PP.safe(self.RefreshPriceBar, self, s, secs) or 0)
+    s.scroll:ClearAllPoints()
+    s.scroll:SetPoint("TOPLEFT", s, "TOPLEFT", 0, -top)
+    s.scroll:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", -24, 12)
     local y, nr, nt = -6, 0, 0
     local function line(text, color)
         nt = nt + 1
@@ -1217,6 +1224,7 @@ function PP:RefreshShop()
             r.name:SetText(t.name .. (t.made and "  (you make)" or ""))
             if self.BindFarmRow then self:BindFarmRow(r, t.item) end
             self:BindSearch(r, t)
+            PP.safe(self.BindPrice, self, r, t)
             SetColor(r.name, t.made and C.gray or C.white)
             r.count:SetText(t.have .. " / " .. t.need)
             SetColor(r.count, t.have >= t.need and C.green or C.red)
@@ -1238,10 +1246,10 @@ function PP:RefreshShop()
     local content = -y + kh + 20
     local screen = UIParent.GetHeight and UIParent:GetHeight() or 900
     if type(screen) ~= "number" or screen <= 0 then screen = 900 end
-    local height = math.min(content + 88, math.max(240, screen / (self.db.scale or 1) - 90))
+    local height = math.min(content + top + 12, math.max(240, screen / (self.db.scale or 1) - 90))
     s:SetHeight(height)
     s.body:SetHeight(content)
-    s.maxScroll = math.max(0, content - (height - 88))
+    s.maxScroll = math.max(0, content - (height - top - 12))
     local cur = s.scroll.GetVerticalScroll and s.scroll:GetVerticalScroll()
     if type(cur) ~= "number" then cur = s.offset or 0 end
     s.offset = math.min(cur, s.maxScroll)
