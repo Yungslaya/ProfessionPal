@@ -6,7 +6,7 @@
 
 **Level your professions from 1 to 300, one clear step at a time**
 
-ProfessionPal is a free profession leveling guide for WoW Forever. It reads your skill and your bags and tells you the one thing to do next, so you never need a guide open on another screen.
+ProfessionPal is a profession leveling guide for WoW Forever. It reads your skill and your bags and tells you the one thing to do next, so you never need a guide open on another screen.
 
 [![Watch the video: Level professions 1 to 300](https://img.youtube.com/vi/lJ772JQ3cTg/maxresdefault.jpg)](https://youtu.be/lJ772JQ3cTg)
 
@@ -76,7 +76,7 @@ The skill-up chance uses the classic formula and Wowhead's recipe colors, so tre
 
 ## More from Dragbag's Emporium
 
-Four free addons with one shared look. Use one, or all four.
+Four addons with one shared look. Use one, or all four.
 
 - **[Battle Buddy](https://www.curseforge.com/wow/addons/dbagsalerts)**: your next spell, timers and reminders, for all nine classes.
 - **[Market Ledger](https://www.curseforge.com/wow/addons/market-ledger)**: what to sell, vendor and keep, right at the Auction House.
