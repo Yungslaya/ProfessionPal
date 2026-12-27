@@ -46,10 +46,35 @@ local function apart(a, b)
     return math.sqrt(dx * dx + dy * dy)
 end
 
+-- The short loop of a zone: 20 spots close together instead of the whole zone. nil = none worked out yet.
+-- Returns the points in riding order and the length in yards.
+local shortLoops = {}
+function PP:ShortLoop(target)
+    if type(target) ~= "table" then return nil end
+    for _, name in ipairs(target.groups or {}) do
+        local packed = PP.SHORT_LOOPS and PP.SHORT_LOOPS[name] and PP.SHORT_LOOPS[name][target.m]
+        if type(packed) == "table" then packed = packed[self:Faction()] end
+        if packed then
+            if not shortLoops[packed] then
+                local points = {}
+                for x, y in packed:match(":(%d*)$"):gmatch("(%d%d)(%d%d)") do
+                    points[#points + 1] = { tonumber(x), tonumber(y) }
+                end
+                points.yards = tonumber(packed:match("^(%d+):"))
+                points.node = name
+                shortLoops[packed] = points
+            end
+            return shortLoops[packed], shortLoops[packed].yards
+        end
+    end
+end
+
 local loops = {}
 -- One farming loop through every inland spot of the target's veins or herbs: nearest spot next,
 -- then crossings untangled. Worked out once per zone and set of nodes.
 function PP:FarmLoop(target)
+    local short = target.short and self:ShortLoop(target)
+    if short then return short end
     local key = target.m .. ":" .. table.concat(target.groups or {}, ",")
     if loops[key] then return loops[key] end
     local left = {}
@@ -287,6 +312,11 @@ local function redraw()
             end
             -- one loop through every spot, whatever it holds
             local route = PP:FarmLoop(target)
+            if route.node then
+                local color = COLORS[1]
+                for i, name in ipairs(target.groups) do if name == route.node then color = COLORS[(i - 1) % #COLORS + 1] end end
+                for _, point in ipairs(route) do disc(point[1] / 100, point[2] / 100, 9 * unit, color, 1, "ARTWORK") end
+            end
             for j, point in ipairs(route) do
                 local nextPoint = route[j % #route + 1]
                 local far = math.abs(point[1] - nextPoint[1]) + math.abs(point[2] - nextPoint[2]) > 45
@@ -325,6 +355,8 @@ local function redraw()
         end
         bar.resume:SetText(target.paused and "Resume" or "Rejoin")
         bar.reverse:SetShown(not target.skinning and #PP:FarmLoop(target) > 1)
+        bar.short:SetText(target.short and "Whole zone" or "Short loop")
+        bar.short:SetShown(not target.skinning and PP:ShortLoop(target) ~= nil)
     end
     for i = usedDiscs + 1, #discs do discs[i]:Hide() end
     for i = usedStrokes + 1, #strokes do strokes[i]:Hide() end
@@ -353,7 +385,7 @@ local function hook()
     if bar.text.SetWordWrap then bar.text:SetWordWrap(false) end
     bar.status = PP.UIText(bar, 12, PP.C.white)
     bar.status:SetPoint("BOTTOMLEFT", 10, 8)
-    bar.status:SetPoint("BOTTOMRIGHT", -320, 8)
+    bar.status:SetPoint("BOTTOMRIGHT", -416, 8)
     bar.status:SetHeight(18)
     if bar.status.SetWordWrap then bar.status:SetWordWrap(false) end
     PP.UIButton(bar, "Clear", 66, 22, function() PP:ClearGuideTarget() end):SetPoint("BOTTOMRIGHT", -6, 5)
@@ -369,6 +401,9 @@ local function hook()
     bar.reverse:SetPoint("BOTTOMRIGHT", -146, 5)
     bar.resume = PP.UIButton(bar, "Rejoin", 82, 22, function() PP:RejoinGuide() end)
     bar.resume:SetPoint("BOTTOMRIGHT", -228, 5)
+    -- 20 spots close together instead of a ride around the whole zone
+    bar.short = PP.UIButton(bar, "Short loop", 92, 22, function() PP:ToggleShortLoop() end)
+    bar.short:SetPoint("BOTTOMRIGHT", -316, 5)
     bar:Hide()
 
     if hooksecurefunc and WorldMapFrame.OnMapChanged then hooksecurefunc(WorldMapFrame, "OnMapChanged", redraw) end
@@ -461,6 +496,22 @@ function PP:RejoinGuide(reverse)
     navigate(target, true)
     if overlay then redraw() end
     return true
+end
+
+-- The map bar's Short loop / Whole zone button. Starts at the spot of the new loop closest to you.
+function PP:ToggleShortLoop()
+    local target = self.db and self.db.guideTarget
+    if type(target) ~= "table" or not self:ShortLoop(target) then return false end
+    if self:InCombat() then self:Print("Change the loop after combat.") return false end
+    target.short = not target.short or nil
+    target.at, target.direction = 1, 1
+    if target.flight and self:CurrentMap() ~= target.m then
+        target.at = nil                -- still on the way: the flight point stays the goal
+        if overlay then redraw() end
+        return true
+    end
+    target.flight, target.note = nil, nil
+    return self:RejoinGuide()
 end
 
 local function pauseGuide(target)

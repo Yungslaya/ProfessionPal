@@ -517,6 +517,9 @@ function PP:BuildUI()
     -- Farm Planner: pick an ore, herb or zone and start a farm loop (/prof farm)
     f.farmBtn = Button(f, "Farm Planner", 112, 24, function() if PP.ToggleFarmPlanner then PP:ToggleFarmPlanner() end end)
     f.farmBtn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -44, -8)
+    -- Darkmoon Faire: what to bring for the 14-slot bag (/prof faire)
+    f.faireBtn = Button(f, "Faire", 64, 24, function() if PP.ToggleFaire then PP:ToggleFaire() end end)
+    f.faireBtn:SetPoint("RIGHT", f.farmBtn, "LEFT", -6, 0)
 
     self:BuildShop()
     if self.BuildTracker then self:BuildTracker() end

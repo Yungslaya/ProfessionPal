@@ -116,9 +116,14 @@ local function atAuction()
     return f and f.IsShown and f:IsShown() and C_AuctionHouse and C_AuctionHouse.SearchForItemKeys and true or false
 end
 
-local function refresh() if PP.shop then PP:RefreshShop() end end
+local function refresh()
+    if PP.shop then PP:RefreshShop() end
+    if PP.RefreshFaire then PP:RefreshFaire() end
+end
 
 function PP:CheckingPrices() return pending ~= nil end
+-- what to say about the last check, or nil
+function PP:PriceNote() return pending and "Checking..." or note end
 
 function PP:CheckPrices(secs)
     if pending or not atAuction() then return false end

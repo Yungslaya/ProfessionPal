@@ -3,7 +3,7 @@
 ## Title: ProfessionPal
 ## Notes: Simple profession leveling guide for all professions. Type /prof
 ## Author: Yungslaya
-## Version: 2.4.1
+## Version: 2.5.0
 ## SavedVariables: ProfessionPalDB
 ## OptionalDeps: TomTom, ShortestPathForever
 ## IconTexture: Interface\Icons\Trade_Mining
@@ -49,11 +49,13 @@ GatherHUD.lua
 GatherCount.lua
 FarmGuide.lua
 Data_Nodes.lua
+Data_Loops.lua
 Data_Beasts.lua
 Data_Farm.lua
 MapGuide.lua
 FarmPlanner.lua
 Prices.lua
+Faire.lua
 Pairs.lua
 FarmDebug.lua
 Notices.lua

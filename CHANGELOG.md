@@ -2,6 +2,14 @@
 
 Every released version, newest first.
 
+## 2.5.0 (2026-12-27)
+
+- **Darkmoon Faire list.** Type /prof faire, or click Faire on the main window. It shows what to bring for the 14-slot bag at your level, what you already have, and the cheapest way to get the rest.
+- **Short loops for iron.** On the iron ore map, click Short loop to see the shortest loop of about 20 spots in that zone. Click Whole zone to go back.
+- **Fresh iron spots.** Iron ore spots are up to date with Wowhead, so more of them show on your map.
+
+Fully restart WoW after updating.
+
 ## 2.4.1 (2026-12-26)
 
 - **Clearer news text.** The What's new window explains Check Prices in fewer words. Everything else works the same.

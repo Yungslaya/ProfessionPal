@@ -22,6 +22,7 @@ ProfessionPal is a profession leveling guide for WoW Forever. It reads your skil
 - Farm Planner: every ore, herb and leather spot, with one loop to ride
 - A small tracker keeps your next step on screen
 - Shopping list all the way to max, counting bags and bank, with Auction House prices and the total cost
+- Darkmoon Faire list: what to bring for the 14-slot bag, and the cheapest way to get it
 - Crafted gear picks for your class
 - Type **/prof** to start
 
@@ -69,6 +70,7 @@ Only English has been tested in the game. The other languages are new and may ha
 
 - **/prof** opens the guide.
 - **/prof farm** opens the Farm Planner.
+- **/prof faire** shows what to bring to the Darkmoon Faire.
 - **/prof news** shows what changed.
 - **/prof starter** shows the simple starting settings. **/prof restore** puts your old settings back.
 
@@ -84,6 +86,7 @@ Four addons with one shared look. Use one, or all four.
 
 ## What's new
 
+- **2.5.0:** A Darkmoon Faire list for the 14-slot bag (/prof faire), short loops for iron ore, and fresh iron spots. Fully restart WoW after updating.
 - **2.4.1:** Clearer text in the What's new window. /reload after updating.
 - **2.4.0:** Check Prices on the Shopping List shows what each material costs at the Auction House and the total to buy it all. It's brand new, so please leave a comment if a price looks wrong. Fully restart WoW after updating.
 - **2.3.0:** At the Auction House, the Shopping List has a Search button for each material you still need. /reload after updating.
