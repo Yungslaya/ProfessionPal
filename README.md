@@ -8,9 +8,9 @@
 
 ProfessionPal is a free profession leveling guide for WoW Forever. It reads your skill and your bags and tells you the one thing to do next, so you never need a guide open on another screen.
 
-[![Watch the video: four addons with one new look](https://img.youtube.com/vi/2W8BDpfz9jg/maxresdefault.jpg)](https://youtu.be/2W8BDpfz9jg)
+[![Watch the video: Level professions 1 to 300](https://img.youtube.com/vi/lJ772JQ3cTg/maxresdefault.jpg)](https://youtu.be/lJ772JQ3cTg)
 
-**[Watch the video on YouTube](https://youtu.be/2W8BDpfz9jg)**
+**[Watch the video on YouTube](https://youtu.be/lJ772JQ3cTg)**
 
 ## At a glance
 
