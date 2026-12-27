@@ -2,6 +2,12 @@
 
 Every released version, newest first.
 
+## 2.4.1 (2026-12-26)
+
+- **Clearer news text.** The What's new window explains Check Prices in fewer words. Everything else works the same.
+
+Type `/reload` after updating.
+
 ## 2.4.0 (2026-12-26)
 
 - **See what it all costs.** At the Auction House, click Check Prices on the Shopping List. It shows the lowest price of each material you still need and the total to buy it all. You choose what to buy.

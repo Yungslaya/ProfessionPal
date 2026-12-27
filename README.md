@@ -84,6 +84,7 @@ Four addons with one shared look. Use one, or all four.
 
 ## What's new
 
+- **2.4.1:** Clearer text in the What's new window. /reload after updating.
 - **2.4.0:** Check Prices on the Shopping List shows what each material costs at the Auction House and the total to buy it all. It's brand new, so please leave a comment if a price looks wrong. Fully restart WoW after updating.
 - **2.3.0:** At the Auction House, the Shopping List has a Search button for each material you still need. /reload after updating.
 - **2.2.0:** The Shopping List looks ahead to max skill, one section per rank, and says when to train. /reload after updating.
