@@ -2,6 +2,12 @@
 
 Every released version, newest first.
 
+## 2.5.1 (2026-12-28)
+
+- **New icon and name.** A new icon, and the maker is now called Undergeared.
+
+Fully restart WoW after updating.
+
 ## 2.5.0 (2026-12-27)
 
 - **Darkmoon Faire list.** Type /prof faire, or click Faire on the main window. It shows what to bring for the 14-slot bag at your level, what you already have, and the cheapest way to get the rest.

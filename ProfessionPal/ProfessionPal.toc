@@ -3,10 +3,10 @@
 ## Title: ProfessionPal
 ## Notes: Simple profession leveling guide for all professions. Type /prof
 ## Author: Yungslaya
-## Version: 2.5.0
+## Version: 2.5.1
 ## SavedVariables: ProfessionPalDB
 ## OptionalDeps: TomTom, ShortestPathForever
-## IconTexture: Interface\Icons\Trade_Mining
+## IconTexture: Interface\AddOns\ProfessionPal\Media\icon.tga
 
 EmporiumTheme.lua
 Core.lua

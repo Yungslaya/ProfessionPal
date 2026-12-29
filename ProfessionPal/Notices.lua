@@ -166,12 +166,12 @@ end
 -- "/prof news" opens it again. Shared ornate news window for the addon family.
 
 local NEWS = {
+    { v = "2.5.1", date = "2026-12-28", items = { { "New icon and name", "A new icon, and the maker is now called Undergeared." } }, notes = {  } },
     { v = "2.5.0", date = "2026-12-27", items = { { "Darkmoon Faire list", "Type /prof faire, or click Faire on the main window. It shows what to bring for the 14-slot bag at your level, what you already have, and the cheapest way to get the rest." }, { "Short loops for iron", "On the iron ore map, click Short loop to see the shortest loop of about 20 spots in that zone. Click Whole zone to go back." }, { "Fresh iron spots", "Iron ore spots are up to date with Wowhead, so more of them show on your map." } }, notes = {  } },
     { v = "2.4.1", date = "2026-12-26", items = { { "Clearer news text", "The What's new window explains Check Prices in fewer words. Everything else works the same." } }, notes = {  } },
     { v = "2.4.0", date = "2026-12-26", items = { { "See what it all costs", "At the Auction House, click Check Prices on the Shopping List. It shows the lowest price of each material you still need and the total to buy it all. You choose what to buy." }, { "Vendor materials are marked", "Thread, dye, vials, flux and other things vendors sell say so, so you don't overpay for them." }, { "Please comment", "Check Prices is brand new. It uses the Auction House search, so the game's list may change when you click it. If a price looks wrong, please leave a comment on CurseForge." } }, notes = {  } },
     { v = "2.3.0", date = "2026-12-24", items = { { "Search from the Shopping List", "At the Auction House, each material you still need has a Search button. One click looks it up, and you choose what to buy." }, { "Cleaner windows", "The Shopping List, Gear and main windows have better spacing, and nothing touches the edges." } }, notes = {  } },
     { v = "2.2.0", date = "2026-12-11", items = { { "Shopping List looks ahead", "It now shows every step up to max skill, one section per rank (like 175 - 225, then 225 - 300), so you can gather or buy ahead. Scroll down to see it all." }, { "Know when to train", "Each section says if you must train the next rank first." }, { "Exact material counts", "Bolts, stones and other things you make first are counted once, and what you already hold is used by the first step that needs it." }, { "Engineering fix", "Explosive Sheep and Iron Grenade now list the Heavy Stone for their Heavy Blasting Powder." } }, notes = {  } },
-    { v = "2.1.4", date = "2026-12-10", items = { { "Map opens the safe way", "Every Map button now opens the world map through the game's own map button. This stops \"action blocked\" warnings that showed up in fights after using a Map button." } }, notes = {  } },
 }                 -- { { v = "1.2.5", date = "...", items = { "..." }, notes = { "..." } }, ... } newest first
 local ICON = "Interface\\Icons\\Trade_Mining"
 local SLASH_KEY, SLASH = "PROFESSIONPAL", "/prof"
@@ -222,7 +222,7 @@ local function button(parent, value, w, fn, red)
     b:SetScript("OnClick", fn)
     return b
 end
-local KIT = 5
+local KIT = 6
 local HUB = _G.DragbagAddonsNews
 if type(HUB) ~= "table" then HUB = { addons = {}, order = {} }; _G.DragbagAddonsNews = HUB end
 if (HUB.kit or 0) < KIT then
@@ -252,7 +252,7 @@ if (HUB.kit or 0) < KIT then
         local mid=f:CreateTexture(nil,"BACKGROUND"); mid:SetTexture(MEDIA .. "news-mid.tga")
         mid:SetPoint("TOPLEFT",top,"BOTTOMLEFT"); mid:SetPoint("BOTTOMRIGHT",bot,"TOPRIGHT")
         mid:SetTexCoord(0,890/1024,0,160/256)
-        local brand = label(f,170,12,560,26,"DRAGBAG’S EMPORIUM",15,TITLE,true); brand:SetJustifyH("CENTER")
+        local brand = label(f,170,12,560,26,"UNDERGEARED",15,TITLE,true); brand:SetJustifyH("CENTER")
         f.title = label(f,100,52,700,60,"WHAT’S NEW",43,TITLE,true); f.title:SetJustifyH("CENTER")
         f.sub = label(f,90,128,720,28,"",17); f.sub:SetJustifyH("CENTER")
         local close = CreateFrame("Button",nil,f,"BackdropTemplate")
